@@ -198,7 +198,7 @@ export const booking = {
   /** Np. '7 dni' */
   balanceDeadline: '7 dni',
   cancellation: 'do 14 dni przed przyjazdem oddajemy cały zadatek, później zadatek przepada',
-  invoice: '[UZUPEŁNIJ: rachunek czy faktura, i jakie dane są potrzebne]',
+  invoice: 'Tak, wystawiamy fakturę. Dane do faktury podaj przy rezerwacji.',
 };
 
 export const bookingSteps = [
@@ -539,8 +539,8 @@ export const practical = [
 
 export const legal = {
   /** Imię i nazwisko lub nazwa firmy, adres, NIP jeśli dotyczy. */
-  controller: '[UZUPEŁNIJ: dane właściciela – imię i nazwisko lub firma, adres, ewentualnie NIP]',
-  updatedAt: '[UZUPEŁNIJ: data wejścia w życie]',
+  controller: 'Sharp IT, Maciej Rychter',
+  updatedAt: '31 grudnia 2026',
   /** Po jakim czasie kasujesz wiadomości, z których nie było rezerwacji. */
   inquiryRetention: '12 miesięcy od ostatniej wiadomości',
 };
