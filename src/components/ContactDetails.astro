@@ -1,0 +1,34 @@
+---
+import Text from './Text.astro';
+import { contact } from '@/data/site';
+import { ui, type Locale } from '@/i18n';
+import { contactLinks } from '@/lib/contact';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const rows = [
+  { label: t.phone, value: contact.phone, href: contactLinks.phone, note: contact.hours },
+  { label: t.email, value: contact.email, href: contactLinks.email },
+  { label: t.whatsapp, value: contact.whatsapp, href: contactLinks.whatsapp },
+];
+---
+
+<dl class="border-t border-line">
+  {
+    rows.map(({ label, value, href, note }) => (
+      <div class="grid gap-1 border-b border-line py-5 sm:grid-cols-[8rem_1fr]">
+        <dt class="pt-1 text-ink-soft">{label}</dt>
+        <dd>
+          <span class="font-serif text-2xl">
+            {href ? <a href={href} class="text-link">{value}</a> : <Text value={value} />}
+          </span>
+          {note && <span class="mt-1 block text-ink-soft"><Text value={note} /></span>}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

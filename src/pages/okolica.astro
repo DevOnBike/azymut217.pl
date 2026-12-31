@@ -1,0 +1,154 @@
+---
+import BearingDial from '@/components/BearingDial.astro';
+import GuideList from '@/components/GuideList.astro';
+import Text from '@/components/Text.astro';
+import { cycling, hiking, hikingNote, origin, places, practical, townSights, winter } from '@/data/site';
+import { pathFor } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { contactSection } from '@/lib/contact';
+import { azimuth, distanceKm } from '@/lib/geo';
+
+const locale = 'pl';
+
+const table = places
+  .map((place) => ({
+    ...place,
+    azimuth: azimuth(origin, place.coordinates),
+    km: distanceKm(origin, place.coordinates),
+  }))
+  .sort((a, b) => a.km - b.km);
+const km = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
+
+const chapters = [
+  {
+    id: 'pieszo',
+    title: 'Pieszo',
+    intro: 'Jeden szlak zaczyna się w centrum Kowar, pozostałe po krótkim dojeździe. Czasy podane są bez postojów.',
+    items: hiking,
+    note: hikingNote,
+  },
+  {
+    id: 'rower',
+    title: 'Rower i MTB',
+    intro:
+      'Okolica daje i asfaltowe przełęcze, i ścieżki MTB. Rower po powrocie zostawisz w bezpiecznym miejscu na terenie obiektu.',
+    items: cycling,
+  },
+  {
+    id: 'zima',
+    title: 'Zima',
+    intro:
+      'Najbliższe wyciągi są w Karpaczu i po czeskiej stronie Okraju. Droga na przełęcz bywa zimą śliska, więc przed wyjazdem sprawdź warunki.',
+    items: winter,
+  },
+  {
+    id: 'kowary',
+    title: 'Kowary',
+    intro: 'Dawne miasto górnicze. Większość rzeczy do zobaczenia mieści się w jednym popołudniu, także deszczowym.',
+    items: townSights,
+  },
+];
+---
+
+<BaseLayout
+  page="area"
+  locale={locale}
+  title="Kowary i okolica: szlaki, MTB, narty, dojazd | Azymut 217"
+  description="Przewodnik gospodarza po Kowarach i Karkonoszach: szlaki z Przełęczy Okraj, Rudawy Janowickie, trasy MTB, narty i sklepy, z czasami dojścia i dojazdu."
+>
+  <section class="shell grid items-center gap-10 pt-6 pb-14 md:pt-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <div>
+      <h1 class="text-title leading-[1.02] tracking-tight">Kowary i Karkonosze z czasami dojazdu</h1>
+      <p class="mt-7 max-w-[60ch] text-lg">
+        <Text
+          value="Miasto leży u podnóża Karkonoszy, a od wschodu przylega do Rudaw Janowickich. Poniżej są miejsca, do których warto stąd wyjść lub wyjechać, z odległością i czasem zamiast przymiotników."
+        />
+      </p>
+      <p class="mt-4 max-w-[60ch] text-ink-soft">
+        <Text value={`Wszystkie wartości liczymy od centrum Kowar (${origin.name}).`} />
+      </p>
+      <ul class="mt-7 flex flex-wrap gap-x-7 gap-y-2" aria-label="Spis treści">
+        {chapters.map(({ id, title }) => <li><a href={`#${id}`} class="text-link inline-block py-1">{title}</a></li>)}
+        <li><a href="#praktyczne" class="text-link inline-block py-1">Zakupy i jedzenie</a></li>
+      </ul>
+    </div>
+    <div class="mx-auto w-full max-w-lg"><BearingDial /></div>
+  </section>
+
+  <section class="bg-linen" aria-labelledby="odleglosci">
+    <div class="shell section">
+      <h2 id="odleglosci" class="text-heading leading-tight">Odległości i kierunki</h2>
+      <div class="mt-8 overflow-x-auto" tabindex="0" role="group" aria-label="Tabela odległości">
+        <table class="w-full min-w-[40rem] text-left">
+          <thead class="text-ink-soft">
+            <tr class="border-b-2 border-wood">
+              <th scope="col" class="py-3 pr-6 font-medium">Miejsce</th>
+              <th scope="col" class="py-3 pr-6 font-medium">Azymut</th>
+              <th scope="col" class="py-3 pr-6 font-medium">W linii prostej</th>
+              <th scope="col" class="py-3 font-medium">Jak długo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              table.map((place) => (
+                <tr class="border-b border-[#cfc5b2] align-top">
+                  <th scope="row" class="py-3 pr-6 font-semibold"><Text value={place.name} /></th>
+                  <td class="py-3 pr-6 tabular-nums">{place.azimuth}°</td>
+                  <td class="py-3 pr-6 tabular-nums">{km.format(place.km)}&nbsp;km</td>
+                  <td class="py-3">{place.travel}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {
+    chapters.map(({ id, title, intro, items, note }) => (
+      <section id={id} class="shell pt-[clamp(3.5rem,2.5rem+4vw,6.5rem)]" aria-labelledby={`${id}-naglowek`}>
+        <div class="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <div>
+            <h2 id={`${id}-naglowek`} class="text-heading leading-tight">{title}</h2>
+            <p class="mt-4 max-w-[34rem] text-ink-soft"><Text value={intro} /></p>
+          </div>
+          <div>
+            <GuideList items={items} />
+            {note && <p class="mt-6 max-w-[62ch] rounded-[3px] bg-linen p-5"><Text value={note} /></p>}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section id="praktyczne" class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="praktyczne-naglowek">
+    <div>
+      <h2 id="praktyczne-naglowek" class="text-heading leading-tight">Zakupy i jedzenie</h2>
+      <p class="mt-4 max-w-[34rem] text-ink-soft">
+        <Text value="Codzienne zakupy załatwisz w centrum bez samochodu. Czas dojścia podajemy od ratusza." />
+      </p>
+    </div>
+    <div>
+      <dl class="border-t border-line">
+        {
+          practical.map(({ name, detail, time }) => (
+            <div class="grid gap-x-6 border-b border-line py-4 sm:grid-cols-[12rem_1fr_auto]">
+              <dt class="font-semibold">{name}</dt>
+              <dd><Text value={detail} /></dd>
+              <dd class="text-ink-soft"><Text value={time} /></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a href={contactSection(locale)} class="button button-primary">Zapytaj o termin</a>
+        <a href={pathFor('apartment')} class="button button-quiet">Zobacz apartament</a>
+      </p>
+      <p class="mt-10 text-[0.9375rem] text-ink-soft">
+        Położenie miejsc i czasy przejazdu: © autorzy <a href="https://www.openstreetmap.org/copyright" class="underline underline-offset-4">OpenStreetMap</a>.
+        Czasy szlaków: mapa-turystyczna.pl. Stan na grudzień 2026.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

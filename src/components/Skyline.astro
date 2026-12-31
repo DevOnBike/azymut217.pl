@@ -1,0 +1,150 @@
+---
+/**
+ * Znak rozpoznawczy strony: prawdziwa linia Karkonoszy widziana z centrum Kowar,
+ * z zaznaczonym azymutem 217°. Dane: src/data/horizon.ts.
+ */
+import { horizonLayers, horizonStart, horizonStep } from '@/data/horizon';
+
+const UNITS = 16; // jednostek SVG na stopień azymutu
+const STRETCH = 1.5; // przewyższenie
+const WIDTH = 90 * UNITS;
+const GROUND = 256; // y, na którym leży kąt 0°
+const HEIGHT = 306;
+
+const y = (angle: number) => +(GROUND - angle * UNITS * STRETCH).toFixed(1);
+const ridge = (angles: number[]) =>
+  `M0 ${HEIGHT}` + angles.map((a, i) => `L${i * horizonStep * UNITS} ${y(a)}`).join('') + `L${WIDTH} ${HEIGHT}Z`;
+
+const angleAt = (azimuth: number) => {
+  const i = Math.round((azimuth - horizonStart) / horizonStep);
+  return Math.max(horizonLayers.far[i], horizonLayers.middle[i], horizonLayers.near[i]);
+};
+
+// Pozycje podpisów liczone od środka kadru (220°), więc zgadzają się przy każdej szerokości ekranu.
+const at = (azimuth: number) => `left:calc(50% + ${azimuth - 220} * var(--degree))`;
+const above = (azimuth: number) => `bottom:calc(${(HEIGHT - y(angleAt(azimuth))) / UNITS} * var(--degree))`;
+
+const peaks = [
+  { name: 'Skalny Stół', azimuth: 214, side: 'left' },
+  { name: 'Śnieżka', azimuth: 226.5, side: 'right' },
+] as const;
+const degrees = [180, 190, 200, 210, 220, 230, 240, 250, 260];
+const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
+  .map((i) => `M${i * UNITS} ${GROUND}v${(i + horizonStart) % 10 === 0 ? 14 : 7}`)
+  .join('');
+---
+
+<figure>
+  <div class="skyline" aria-hidden="true">
+    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice">
+      <path fill="#cfc7b5" d={ridge(horizonLayers.far)}></path>
+      <path fill="#8b9a89" d={ridge(horizonLayers.middle)}></path>
+      <path fill="#4a6253" d={ridge(horizonLayers.near)}></path>
+      <rect y={GROUND} width={WIDTH} height={HEIGHT - GROUND} fill="#2c4238"></rect>
+      <path d={ticks} stroke="#c8a986" stroke-width="1"></path>
+    </svg>
+    {
+      peaks.map(({ name, azimuth, side }) => (
+        <span class:list={['peak', side]} style={`${at(azimuth)};${above(azimuth)}`}>
+          {name}
+        </span>
+      ))
+    }
+    <span class="bearing" style={at(217)}><b>217°</b></span>
+    {degrees.map((d) => <span class="degree" style={at(d)}>{d}°</span>)}
+  </div>
+  <figcaption class="relative -mt-px bg-pine pb-6 text-paper">
+    <p class="shell max-w-none text-center text-[0.9375rem] text-pretty">
+      Karkonosze widziane z centrum Kowar. Azymut 217° przechodzi między Skalnym Stołem a Śnieżką.
+      <span class="block text-[#c9d0c9]">Linia gór policzona z modelu terenu, przewyższona półtora raza.</span>
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .skyline {
+    --degree: calc(max(13.75rem, 21.25vw) / 306 * 16);
+    position: relative;
+    height: calc(var(--degree) / 16 * 306);
+    overflow: hidden;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .peak,
+  .bearing,
+  .degree {
+    position: absolute;
+    white-space: nowrap;
+  }
+  .peak {
+    padding-bottom: 1.6rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .peak::after {
+    content: '';
+    position: absolute;
+    bottom: 0.15rem;
+    left: 0;
+    height: 1.9rem;
+    border-left: 1px solid var(--color-ink);
+  }
+  .peak.left {
+    translate: -100% 0;
+    padding-right: 0.4rem;
+  }
+  .peak.left::after {
+    left: auto;
+    right: 0;
+  }
+  .peak.right {
+    padding-left: 0.4rem;
+  }
+  .bearing {
+    top: 0;
+    bottom: calc(50 / 16 * var(--degree));
+    border-left: 2px solid var(--color-bark);
+    transform-origin: top;
+  }
+  .bearing b {
+    position: absolute;
+    top: -0.2rem;
+    left: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-bark);
+  }
+  .degree {
+    bottom: calc(14 / 16 * var(--degree));
+    translate: -50% 0;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--color-paper);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (width < 48rem) {
+    .degree {
+      bottom: calc(6 / 16 * var(--degree));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bearing {
+      animation: draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    @keyframes draw {
+      from {
+        clip-path: inset(0 -8rem 100% 0);
+      }
+      to {
+        clip-path: inset(-1rem -8rem 0 -1rem);
+      }
+    }
+  }
+</style>

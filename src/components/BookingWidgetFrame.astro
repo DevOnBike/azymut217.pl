@@ -1,0 +1,32 @@
+---
+interface Props {
+  provider: string;
+  iframeUrl: string;
+  height: number;
+}
+
+const { provider, iframeUrl, height } = Astro.props;
+---
+
+<div class="rounded-[3px] border border-line bg-white p-6 text-ink" data-widget={iframeUrl} data-height={height} data-title={`Kalendarz rezerwacji ${provider}`}>
+  <p class="max-w-prose">
+    Kalendarz działa w serwisie {provider}. Po otwarciu połączysz się z jego serwerem, który może zapisać pliki cookie.
+  </p>
+  <button type="button" class="button button-primary mt-5 cursor-pointer">Pokaż kalendarz</button>
+  <noscript>
+    <p class="mt-4"><a href={iframeUrl} class="text-link">Otwórz kalendarz w serwisie {provider}</a></p>
+  </noscript>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-widget]')) {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = box.dataset.widget!;
+      frame.title = box.dataset.title!;
+      frame.height = box.dataset.height!;
+      frame.style.width = '100%';
+      box.replaceChildren(frame);
+    });
+  }
+</script>

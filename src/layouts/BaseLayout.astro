@@ -1,0 +1,75 @@
+---
+import '@/styles/global.css';
+import ContactBar from '@/components/ContactBar.astro';
+import Fonts from '@/components/Fonts.astro';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import { site } from '@/data/site';
+import { alternatesFor, defaultLocale, ui, type Locale, type PageKey } from '@/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  /** null dla stron poza nawigacją, np. 404. */
+  page: PageKey | null;
+  locale?: Locale;
+  jsonLd?: object;
+  noindex?: boolean;
+}
+
+const { title, description, page, locale = defaultLocale, jsonLd, noindex = false } = Astro.props;
+const t = ui[locale];
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.jpg', Astro.site).href;
+const alternates = page ? alternatesFor(page) : [];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
+    {
+      alternates.length > 1 &&
+        alternates.map(({ locale: code, path }) => (
+          <link rel="alternate" hreflang={code} href={new URL(path, Astro.site).href} />
+        ))
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Azymut 217, apartament w Karkonoszach" />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f7f5f0" />
+    <Fonts />
+    {
+      jsonLd && (
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />
+      )
+    }
+  </head>
+  <body>
+    <a href="#tresc" class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-paper focus:p-4">
+      {t.skipToContent}
+    </a>
+    <Header locale={locale} page={page} />
+    <main id="tresc">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <ContactBar locale={locale} />
+  </body>
+</html>

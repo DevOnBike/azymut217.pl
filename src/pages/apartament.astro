@@ -1,0 +1,125 @@
+---
+import Gallery from '@/components/Gallery.astro';
+import Text from '@/components/Text.astro';
+import { galleryPhotos } from '@/data/photos';
+import { amenities, amenitiesNote, property, rooms, rules } from '@/data/site';
+import { pathFor } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { contactSection } from '@/lib/contact';
+
+const locale = 'pl';
+
+const facts = [
+  { label: 'Powierzchnia', value: `${property.areaM2} m²` },
+  { label: 'Pokoje', value: property.roomCount },
+  { label: 'Goście', value: `do ${property.maxGuests} osób` },
+  { label: 'Wi-Fi', value: property.wifiSpeed },
+];
+const shortRules = [
+  { label: 'Zameldowanie', value: rules.checkIn },
+  { label: 'Wymeldowanie', value: rules.checkOut },
+  { label: 'Cisza nocna', value: rules.quietHours },
+  { label: 'Palenie', value: rules.smoking },
+  { label: 'Zwierzęta', value: rules.pets },
+  { label: 'Parking', value: rules.parking },
+];
+---
+
+<BaseLayout
+  page="apartment"
+  locale={locale}
+  title="Apartament w Kowarach: układ, wyposażenie, zdjęcia | Azymut 217"
+  description="Salon z aneksem, sypialnia, łazienka i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Zobacz zdjęcia, pełną listę wyposażenia i zasady pobytu."
+>
+  <section class="shell grid gap-10 pt-6 pb-14 md:pt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+    <div>
+      <h1 class="max-w-[14ch] text-title leading-[1.02] tracking-tight">Nowe wnętrze w&nbsp;starej kamienicy</h1>
+      <div class="mt-7 max-w-[62ch] space-y-4 text-lg">
+        <p>
+          <Text
+            value="Kamienica ma ponad sto lat i jest po renowacji. Wnętrze jest współczesne i ciepłe: drewno, stonowane kolory, dużo światła i tylko te meble, które są potrzebne."
+          />
+        </p>
+        <p>
+          <Text
+            value="Apartament jest urządzony tak, żeby dało się tu wygodnie spędzić zarówno dwie noce, jak i dwa tygodnie. Jest gdzie gotować, pracować i odstawić sprzęt po szlaku."
+          />
+        </p>
+      </div>
+    </div>
+    <dl class="self-end border-t border-line">
+      {
+        facts.map(({ label, value }) => (
+          <div class="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-3">
+            <dt class="text-ink-soft">{label}</dt>
+            <dd class="font-semibold"><Text value={value} /></dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="shell" aria-labelledby="galeria">
+    <h2 id="galeria" class="text-heading leading-tight">Zdjęcia</h2>
+    <div class="mt-8"><Gallery photos={galleryPhotos} /></div>
+  </section>
+
+  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="uklad">
+    <h2 id="uklad" class="text-heading leading-tight">Układ pomieszczeń</h2>
+    <div>
+      {
+        rooms.map(({ name, description, details }) => (
+          <article class="grid gap-2 border-t border-line py-6 first:border-0 first:pt-1 sm:grid-cols-[13rem_1fr] sm:gap-8">
+            <h3 class="text-2xl leading-snug"><Text value={name} /></h3>
+            <div>
+              <p><Text value={description} /></p>
+              <p class="mt-1 text-ink-soft"><Text value={details} /></p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="bg-linen" aria-labelledby="wyposazenie">
+    <div class="shell section">
+      <h2 id="wyposazenie" class="text-heading leading-tight">Wyposażenie</h2>
+      {amenitiesNote && <p class="mt-4"><Text value={amenitiesNote} /></p>}
+      <div class="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          amenities.map(({ category, items }) => (
+            <div>
+              <h3 class="border-b-2 border-wood pb-3 text-2xl leading-snug">{category}</h3>
+              <ul class="mt-3">
+                {items.map((item) => <li class="py-1"><Text value={item} /></li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="zasady">
+    <div>
+      <h2 id="zasady" class="text-heading leading-tight">Zasady pobytu</h2>
+      <p class="mt-4"><a href={pathFor('legal')} class="text-link">Pełny regulamin</a></p>
+    </div>
+    <div>
+      <dl class="border-t border-line">
+        {
+          shortRules.map(({ label, value }) => (
+            <div class="grid gap-x-8 border-b border-line py-4 sm:grid-cols-[13rem_1fr]">
+              <dt class="text-ink-soft">{label}</dt>
+              <dd><Text value={value} /></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href={contactSection(locale)} class="button button-primary">Zapytaj o termin</a>
+        <a href={pathFor('booking')} class="button button-quiet">Zobacz cennik</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

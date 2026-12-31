@@ -1,0 +1,47 @@
+---
+import Text from './Text.astro';
+import { contact, location, site } from '@/data/site';
+import { pathFor, ui, type Locale, type PageKey } from '@/i18n';
+import { contactLinks } from '@/lib/contact';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const pages: PageKey[] = ['home', 'apartment', 'area', 'booking', 'legal'];
+---
+
+<footer class="border-t border-line">
+  <div class="shell grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <p class="font-serif text-2xl font-semibold tracking-tight">{site.name}</p>
+      <p class="mt-3 max-w-sm text-ink-soft"><Text value={site.description} /></p>
+    </div>
+
+    <nav aria-label={t.footerNav}>
+      <ul class="space-y-1">
+        {
+          pages.map((key) => (
+            <li>
+              <a href={pathFor(key, locale)} class="inline-block py-1 decoration-wood decoration-2 underline-offset-4 hover:underline">
+                {t.nav[key]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <address class="space-y-1 not-italic">
+      <p class="py-1">{location.town}, {location.region}</p>
+      <p class="py-1">
+        {contactLinks.phone ? <a href={contactLinks.phone} class="underline underline-offset-4">{contact.phone}</a> : <Text value={contact.phone} />}
+      </p>
+      <p class="py-1">
+        {contactLinks.email ? <a href={contactLinks.email} class="underline underline-offset-4">{contact.email}</a> : <Text value={contact.email} />}
+      </p>
+    </address>
+  </div>
+</footer>

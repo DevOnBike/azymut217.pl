@@ -1,0 +1,15 @@
+---
+/**
+ * MIEJSCE NA WIDGET REZERWACJI ONLINE (BedBooking, IdoBooking itp.)
+ * Włączasz go w src/data/site.ts → bookingWidget. Tego pliku nie trzeba zmieniać,
+ * chyba że dostawca daje skrypt zamiast adresu ramki. Wtedy wklej go w BookingWidgetFrame.astro.
+ */
+import BookingWidgetFrame from './BookingWidgetFrame.astro';
+import { bookingWidget } from '@/data/site';
+
+const active = bookingWidget.enabled && bookingWidget.iframeUrl !== '';
+---
+
+<!-- booking-widget-slot: start -->
+{active ? <BookingWidgetFrame {...bookingWidget} /> : <slot />}
+<!-- booking-widget-slot: end -->

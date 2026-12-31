@@ -1,0 +1,81 @@
+---
+import { pathFor, ui, type Locale, type PageKey } from '@/i18n';
+import { site } from '@/data/site';
+
+interface Props {
+  locale: Locale;
+  page: PageKey | null;
+}
+
+const { locale, page } = Astro.props;
+const t = ui[locale];
+const links: PageKey[] = ['apartment', 'area'];
+const mobileLinks: PageKey[] = ['home', 'apartment', 'area', 'booking', 'legal'];
+const current = (key: PageKey) => (key === page ? 'page' : undefined);
+---
+
+<header class="shell flex items-center justify-between gap-6 py-5">
+  <a href={pathFor('home', locale)} class="font-serif text-2xl font-semibold tracking-tight whitespace-nowrap">
+    {site.name}
+  </a>
+
+  <nav aria-label={t.mainNav} class="hidden md:block">
+    <ul class="flex items-center gap-8">
+      {
+        links.map((key) => (
+          <li>
+            <a
+              href={pathFor(key, locale)}
+              aria-current={current(key)}
+              class="py-2 font-medium decoration-wood decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+            >
+              {t.nav[key]}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href={pathFor('booking', locale)} aria-current={current('booking')} class="button button-primary">
+          {t.nav.booking}
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  {/* Menu mobilne działa na atrybucie popover, bez JavaScriptu: Esc i dotknięcie tła zamykają je same. */}
+  <button type="button" popovertarget="menu" class="button button-quiet md:hidden">{t.menu}</button>
+  <nav id="menu" popover aria-label={t.menu} class="menu">
+    <ul>
+      {
+        mobileLinks.map((key) => (
+          <li class="border-b border-line last:border-0">
+            <a
+              href={pathFor(key, locale)}
+              aria-current={current(key)}
+              class="block px-6 py-4 font-serif text-2xl aria-[current=page]:text-bark"
+            >
+              {t.nav[key]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 5.25rem 1.25rem auto;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .menu::backdrop {
+    background: rgb(30 32 34 / 0.45);
+  }
+</style>

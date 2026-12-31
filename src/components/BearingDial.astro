@@ -1,0 +1,74 @@
+---
+/** Róża azymutów: miejsca z okolicy w rzeczywistym kierunku i odległości od centrum Kowar. */
+import { origin, places } from '@/data/site';
+import { azimuth, distanceKm } from '@/lib/geo';
+
+const SCALE = 12; // jednostek SVG na kilometr
+const rings = [5, 10, 15];
+
+const points = places
+  .filter((place) => place.dial)
+  .map((place) => {
+    const angle = (azimuth(origin, place.coordinates) * Math.PI) / 180;
+    const radius = distanceKm(origin, place.coordinates) * SCALE;
+    return {
+      name: place.name.split(',')[0],
+      x: +(Math.sin(angle) * radius).toFixed(1),
+      y: +(-Math.cos(angle) * radius).toFixed(1),
+      left: place.dial === 'left',
+    };
+  });
+
+const bearing = (217 * Math.PI) / 180;
+const end = { x: Math.sin(bearing) * 186, y: -Math.cos(bearing) * 186 };
+const cardinals = [
+  { label: 'N', x: 0, y: -188 },
+  { label: 'E', x: 192, y: 0 },
+  { label: 'S', x: 0, y: 190 },
+  { label: 'W', x: -194, y: 0 },
+];
+---
+
+<svg viewBox="-205 -205 410 410" class="w-full" aria-hidden="true">
+  {
+    rings.map((km) => (
+      <>
+        <circle r={km * SCALE} fill="none" stroke="#d8d0c1" />
+        <text x={km * SCALE * 0.92 + 3} y={km * SCALE * 0.39 + 4} font-size="11" fill="#4b4f52">
+          {km} km
+        </text>
+      </>
+    ))
+  }
+  <path d="M0 -180V180M-180 0H180" stroke="#d8d0c1"></path>
+  <line x1="0" y1="0" x2={end.x} y2={end.y} stroke="#75552f" stroke-width="2"></line>
+  <text x={end.x - 6} y={end.y + 14} text-anchor="end" font-size="17" fill="#75552f" class="font-serif">217°</text>
+  {
+    cardinals.map(({ label, x, y }) => (
+      <text x={x} y={y} text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="600" fill="#4b4f52">
+        {label}
+      </text>
+    ))
+  }
+  <circle r="6" fill="#2c4238"></circle>
+  <text x="-9" y="-9" text-anchor="end" font-size="13" font-weight="600" fill="#1e2022">Kowary</text>
+  {
+    points.map(({ name, x, y, left }) => (
+      <>
+        <circle cx={x} cy={y} r="4" fill="#75552f" />
+        <text
+          x={left ? x - 8 : x + 8}
+          y={y + 4}
+          text-anchor={left ? 'end' : 'start'}
+          font-size="13"
+          fill="#1e2022"
+          stroke="#f7f5f0"
+          stroke-width="4"
+          paint-order="stroke"
+        >
+          {name}
+        </text>
+      </>
+    ))
+  }
+</svg>

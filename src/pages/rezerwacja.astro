@@ -1,0 +1,117 @@
+---
+import BookingWidgetSlot from '@/components/BookingWidgetSlot.astro';
+import ContactDetails from '@/components/ContactDetails.astro';
+import Text from '@/components/Text.astro';
+import { bookingSteps, faq, location, pricing } from '@/data/site';
+import { pathFor } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { contactSection } from '@/lib/contact';
+import { faqSchema } from '@/lib/schema';
+
+const locale = 'pl';
+---
+
+<BaseLayout
+  page="booking"
+  locale={locale}
+  title="Rezerwacja, cennik i kontakt | Azymut 217, Kowary"
+  description="Zarezerwuj apartament w Kowarach bez prowizji portali. Orientacyjny cennik sezonowy, przebieg rezerwacji w 3 krokach, telefon, e-mail i WhatsApp."
+  jsonLd={faqSchema()}
+>
+  <section class="shell pt-6 pb-14 md:pt-12">
+    <h1 class="text-title leading-[1.02] tracking-tight">Rezerwacja bezpośrednia</h1>
+    <p class="mt-6 max-w-[60ch] text-lg">
+      <Text
+        value="Rezerwujesz u właściciela, bez portalu i jego prowizji. Dzięki temu płacisz mniej, a wszystkie ustalenia masz z jedną osobą."
+      />
+    </p>
+    <ol class="mt-12 grid gap-x-10 gap-y-9 md:grid-cols-3">
+      {
+        bookingSteps.map(({ title, text }, i) => (
+          <li class="border-t-2 border-wood pt-4">
+            <h2 class="text-2xl leading-snug">{i + 1}. {title}</h2>
+            <p class="mt-2 text-ink-soft"><Text value={text} /></p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="bg-linen" aria-labelledby="cennik">
+    <div class="shell section">
+      <h2 id="cennik" class="text-heading leading-tight">Cennik</h2>
+      <p class="mt-4 max-w-[60ch]"><Text value={pricing.note} /></p>
+      <dl class="mt-10">
+        {
+          pricing.seasons.map(({ name, period, price, minNights }) => (
+            <div class="grid gap-x-8 gap-y-2 border-t border-[#cfc5b2] py-6 md:grid-cols-[1.4fr_1fr_1fr] md:items-baseline">
+              <dt>
+                <span class="block font-serif text-2xl leading-snug">{name}</span>
+                <span class="text-ink-soft"><Text value={period} /></span>
+              </dt>
+              <dd class="font-serif text-2xl"><Text value={price} /></dd>
+              <dd>Minimalny pobyt: <Text value={minNights} /></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="border-t border-[#cfc5b2] pt-6"><strong class="font-semibold">Dopłaty:</strong> <Text value={pricing.extras} /></p>
+    </div>
+  </section>
+
+  <section class="shell section" aria-labelledby="terminy">
+    <h2 id="terminy" class="text-heading leading-tight">Wolne terminy</h2>
+    <div class="mt-6">
+      <BookingWidgetSlot>
+        <p class="max-w-[60ch]">
+          <Text
+            value="Dostępność sprawdzamy ręcznie. Napisz, kiedy chcesz przyjechać i na ile nocy. Jeśli termin jest zajęty, podamy najbliższy wolny."
+          />
+        </p>
+        <p class="mt-6"><a href="#kontakt" class="button button-primary">Zapytaj o termin</a></p>
+      </BookingWidgetSlot>
+    </div>
+  </section>
+
+  <section id="kontakt" class="shell grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="kontakt-naglowek">
+    <div>
+      <h2 id="kontakt-naglowek" class="text-heading leading-tight">Kontakt</h2>
+      <p class="mt-4 max-w-[34rem] text-ink-soft">
+        <Text value="W wiadomości podaj daty, liczbę osób oraz liczbę rowerów lub par nart. To wystarczy, żeby od razu dostać cenę." />
+      </p>
+    </div>
+    <div>
+      <ContactDetails locale={locale} />
+      <div class="mt-6">
+        <p>{location.town}, <Text value={location.street} /></p>
+        <p class="mt-1"><a href={location.mapsUrl} class="text-link" rel="noopener">Otwórz w Google Maps</a></p>
+      </div>
+      <p class="mt-6 text-[0.9375rem] text-ink-soft">
+        Jak przetwarzamy dane z wiadomości, opisuje <a href={`${pathFor('legal')}#prywatnosc`} class="underline underline-offset-4">polityka prywatności</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="pytania">
+    <h2 id="pytania" class="text-heading leading-tight">Częste pytania</h2>
+    <div class="border-t border-line">
+      {
+        faq.map(({ question, answer }) => (
+          <details class="group border-b border-line">
+            <summary class="flex cursor-pointer list-none items-baseline justify-between gap-6 py-5 font-serif text-xl leading-snug [&::-webkit-details-marker]:hidden">
+              {question}
+              <span aria-hidden="true" class="font-sans text-2xl leading-none text-bark">
+                <span class="group-open:hidden">+</span>
+                <span class="hidden group-open:inline">−</span>
+              </span>
+            </summary>
+            <p class="max-w-[62ch] pb-6"><Text value={answer} /></p>
+          </details>
+        ))
+      }
+      <p class="mt-8">
+        Nie ma tu odpowiedzi? <a href={contactSection(locale)} class="text-link">Zapytaj bezpośrednio</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

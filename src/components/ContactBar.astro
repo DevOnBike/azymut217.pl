@@ -1,0 +1,23 @@
+---
+import { ui, type Locale } from '@/i18n';
+import { contactLinks, contactSection } from '@/lib/contact';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+
+<nav
+  aria-label={t.quickContact}
+  class="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 gap-px bg-pine-deep pb-[env(safe-area-inset-bottom)] text-paper md:hidden"
+>
+  <a href={contactLinks.phone ?? contactSection(locale)} class="flex h-16 items-center justify-center bg-pine font-semibold -outline-offset-4">
+    {t.call}
+  </a>
+  <a href={contactSection(locale)} class="flex h-16 items-center justify-center bg-pine font-semibold -outline-offset-4">
+    {t.askForDates}
+  </a>
+</nav>

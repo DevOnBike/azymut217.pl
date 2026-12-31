@@ -1,0 +1,22 @@
+---
+import { pathFor } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  page={null}
+  noindex
+  title="Nie ma takiej strony (404) | Azymut 217"
+  description="Strona o tym adresie nie istnieje. Wróć na stronę główną Azymut 217."
+>
+  <section class="shell py-[clamp(4rem,14vh,9rem)]">
+    <h1 class="max-w-[16ch] text-title leading-[1.02] tracking-tight">Pod tym adresem nic nie ma</h1>
+    <p class="mt-6 max-w-[48ch] text-lg">
+      Link jest nieaktualny albo w adresie jest literówka. Najłatwiej ruszyć jeszcze raz ze strony głównej.
+    </p>
+    <p class="mt-8 flex flex-wrap gap-3">
+      <a href={pathFor('home')} class="button button-primary">Wróć na stronę główną</a>
+      <a href={pathFor('booking')} class="button button-quiet">Rezerwacja i kontakt</a>
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,164 @@
+---
+import { Picture } from 'astro:assets';
+import BookingWidgetSlot from '@/components/BookingWidgetSlot.astro';
+import ContactButtons from '@/components/ContactButtons.astro';
+import Skyline from '@/components/Skyline.astro';
+import Text from '@/components/Text.astro';
+import { photos, teaserPhotos } from '@/data/photos';
+import { keyFacts, places } from '@/data/site';
+import { pathFor } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { contactSection } from '@/lib/contact';
+import { lodgingSchema } from '@/lib/schema';
+
+const locale = 'pl';
+
+const audiences = [
+  {
+    title: 'Góry i MTB',
+    text: 'Z Przełęczy Okraj wejdziesz na Skalny Stół w nieco ponad godzinę, a na Śnieżkę w trzy z kawałkiem. Ścieżki MTB w Przesiece są pół godziny jazdy stąd. Po powrocie rowery i narty mają swoje miejsce.',
+  },
+  {
+    title: 'Workation',
+    text: 'Osobne miejsce do pracy, Wi-Fi i kuchnia, w której da się normalnie gotować przez cały tydzień. Po pracy zostaje spacer po starówce albo godzina na szlaku nad miastem.',
+  },
+  {
+    title: 'Spokojny wypoczynek',
+    text: 'Kowary są mniejsze i cichsze od Karpacza, a mają własną starówkę, sklepy i podziemną trasę w dawnej kopalni. Do atrakcji Karpacza dojedziesz w kwadrans, wieczorem wracasz do spokojnego miasta.',
+  },
+];
+const nearby = places.filter((place) => place.featured);
+---
+
+<BaseLayout
+  page="home"
+  locale={locale}
+  title="Azymut 217 – apartament w Kowarach, Karkonosze"
+  description="Apartament na wynajem w ponadstuletniej kamienicy w Kowarach. Miejsce na rowery i narty, Wi-Fi do pracy zdalnej, rezerwacja bezpośrednio u właściciela."
+  jsonLd={await lodgingSchema()}
+>
+  <section class="shell grid items-center gap-10 pt-4 pb-10 md:grid-cols-[1fr_1.1fr] md:gap-14 md:pt-8 md:pb-14">
+    <div>
+      <h1>
+        <span class="block text-display leading-[0.95] tracking-tight">Azymut 217</span>{' '}
+        <span class="mt-3 block text-[clamp(1.5rem,1.2rem+1.3vw,2.25rem)] leading-tight text-bark">
+          apartament w&nbsp;Karkonoszach
+        </span>
+      </h1>
+      <p class="mt-6 max-w-[34rem] text-lg">
+        Odnowione wnętrze w ponadstuletniej kamienicy w Kowarach, 15 minut samochodem od Karpacza i 20 minut od szlaków
+        na Przełęczy Okraj. Na miejscu masz bezpieczne miejsce na rowery i narty oraz Wi-Fi do pracy zdalnej.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={pathFor('apartment')} class="button button-primary">Sprawdź apartament</a>
+        <a href={contactSection(locale)} class="button button-quiet">Zapytaj o termin</a>
+      </div>
+    </div>
+    <Picture
+      src={photos.mainView.src}
+      alt={photos.mainView.alt}
+      formats={['avif', 'webp']}
+      widths={[480, 768, 1080, 1400]}
+      sizes="(min-width: 1248px) 38rem, (min-width: 768px) 50vw, 92vw"
+      loading="eager"
+      fetchpriority="high"
+      class="aspect-3/2 w-full rounded-[3px] object-cover"
+    />
+  </section>
+
+  <Skyline />
+
+  <section class="shell section" aria-labelledby="konkrety">
+    <h2 id="konkrety" class="text-heading leading-tight">Najważniejsze w skrócie</h2>
+    <ul class="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        keyFacts.map(({ title, text }) => (
+          <li class="border-t-2 border-wood pt-4">
+            <h3 class="text-2xl leading-snug"><Text value={title} /></h3>
+            <p class="mt-2 text-ink-soft"><Text value={text} /></p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="shell" aria-labelledby="wnetrze">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+      <h2 id="wnetrze" class="text-heading leading-tight">Wnętrze</h2>
+      <a href={pathFor('apartment')} class="text-link">Wszystkie zdjęcia i wyposażenie</a>
+    </div>
+    <ul class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {
+        teaserPhotos.map(({ src, alt }, i) => (
+          <li class:list={[i === 0 && 'col-span-2 lg:row-span-2']}>
+            <Picture
+              src={src}
+              alt={alt}
+              formats={['avif', 'webp']}
+              widths={i === 0 ? [480, 768, 1200] : [280, 400, 640]}
+              sizes={i === 0 ? '(min-width: 1024px) 38rem, 92vw' : '(min-width: 1024px) 18rem, 45vw'}
+              class="aspect-3/2 h-full w-full rounded-[3px] object-cover"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="dla-kogo">
+    <h2 id="dla-kogo" class="text-heading leading-tight">Dla kogo jest to miejsce</h2>
+    <div>
+      {
+        audiences.map(({ title, text }) => (
+          <article class="grid gap-2 border-t border-line py-6 first:border-0 first:pt-1 sm:grid-cols-[13rem_1fr] sm:gap-8">
+            <h3 class="text-2xl leading-snug">{title}</h3>
+            <p><Text value={text} /></p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="bg-linen" aria-labelledby="lokalizacja">
+    <div class="shell section grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+      <div>
+        <h2 id="lokalizacja" class="text-heading leading-tight">Skąd dokąd i ile to trwa</h2>
+        <p class="mt-5 max-w-[34rem]">
+          <Text
+            value="Kowary leżą między Karkonoszami a Rudawami Janowickimi. Na szlak wyjdziesz prosto z miasta, a samochodem w 20 minut jesteś na Przełęczy Okraj, tuż przy czeskiej granicy."
+          />
+        </p>
+        <p class="mt-6"><a href={pathFor('area')} class="text-link">Szlaki, rower, narty i Kowary</a></p>
+      </div>
+      <dl>
+        {
+          nearby.map(({ name, travel, note }) => (
+            <div class="grid gap-x-6 border-t border-[#cfc5b2] py-4 sm:grid-cols-[1.15fr_1fr]">
+              <dt class="font-serif text-xl leading-snug">{name}</dt>
+              <dd>
+                <span class="font-semibold">{travel}</span>
+                <span class="block text-ink-soft"><Text value={note} /></span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="bg-pine text-paper" aria-labelledby="rezerwacja">
+    <div class="shell section">
+      <h2 id="rezerwacja" class="max-w-2xl text-title leading-[1.05]">Rezerwuj bezpośrednio u właściciela</h2>
+      <p class="mt-6 max-w-[38rem] text-lg">
+        <Text
+          value="Bez portalu nie ma prowizji, dlatego przy rezerwacji bezpośredniej dostajesz najniższą cenę. Podaj daty i liczbę osób, a odpowiemy, czy termin jest wolny i ile kosztuje cały pobyt."
+        />
+      </p>
+      <div class="mt-9"><ContactButtons locale={locale} /></div>
+      <p class="mt-8">
+        <a href={pathFor('booking')} class="text-link">Cennik, przebieg rezerwacji i częste pytania</a>
+      </p>
+      <div class="mt-10 empty:hidden"><BookingWidgetSlot /></div>
+    </div>
+  </section>
+</BaseLayout>

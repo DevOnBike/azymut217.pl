@@ -1,0 +1,145 @@
+---
+import Text from '@/components/Text.astro';
+import { booking, contact, legal, pricing, property, rules, site } from '@/data/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+// Wzór do uzupełnienia. Przed publikacją powinien go sprawdzić prawnik.
+const terms = [
+  {
+    title: 'Postanowienia ogólne',
+    items: [
+      `Regulamin określa zasady krótkoterminowego najmu apartamentu ${site.name} w Kowarach. Wynajmującym jest: ${legal.controller}.`,
+      'Dokonanie rezerwacji oznacza akceptację regulaminu. Osoba rezerwująca odpowiada za to, żeby poznali go pozostali goście.',
+      `W apartamencie może przebywać najwyżej ${property.maxGuests} osób, zgodnie z liczbą podaną w rezerwacji.`,
+    ],
+  },
+  {
+    title: 'Rezerwacja i płatność',
+    items: [
+      'Rezerwacji można dokonać telefonicznie, e-mailem lub przez WhatsApp. Wynajmujący potwierdza termin, cenę całego pobytu i liczbę gości na piśmie, np. e-mailem.',
+      `Rezerwacja jest wiążąca po wpłacie zadatku w wysokości ${booking.deposit} ceny pobytu. Termin wpłaty zadatku: ${booking.depositDeadline} od potwierdzenia.`,
+      `Pozostałą kwotę należy zapłacić najpóźniej na ${booking.balanceDeadline} przed przyjazdem.`,
+      `Dopłaty: ${pricing.extras}.`,
+    ],
+  },
+  {
+    title: 'Odwołanie rezerwacji',
+    items: [
+      `Zasady odwołania pobytu przez gościa: ${booking.cancellation}.`,
+      'Jeśli do pobytu nie dojdzie z winy wynajmującego, gość może żądać zwrotu zadatku w podwójnej wysokości (art. 394 Kodeksu cywilnego).',
+      'Do umowy o zakwaterowanie na oznaczony termin nie stosuje się prawa odstąpienia w ciągu 14 dni (art. 38 ustawy o prawach konsumenta).',
+    ],
+  },
+  {
+    title: 'Przyjazd i wyjazd',
+    items: [
+      `Zameldowanie: ${rules.checkIn}. Wymeldowanie: ${rules.checkOut}. Inne godziny wymagają wcześniejszego uzgodnienia.`,
+      'Zameldowanie odbywa się samodzielnie, według instrukcji wysłanej przed przyjazdem. Danych do wejścia nie wolno przekazywać osobom spoza rezerwacji.',
+    ],
+  },
+  {
+    title: 'Zasady pobytu',
+    items: [
+      `Cisza nocna obowiązuje w godzinach ${rules.quietHours}. Budynek jest kamienicą, w której mieszkają też inne osoby.`,
+      rules.smoking,
+      `Zwierzęta: ${rules.pets}.`,
+      `Parkowanie: ${rules.parking}.`,
+      'Rowery i narty należy przechowywać w wyznaczonym miejscu. Nie wolno wnosić mokrego ani zabłoconego sprzętu do pokoi.',
+    ],
+  },
+  {
+    title: 'Szkody i usterki',
+    items: [
+      'Gość odpowiada za szkody, które powstały z jego winy lub z winy osób, które z nim przebywają. Zauważone usterki prosimy zgłaszać od razu.',
+      'Rzeczy pozostawione w apartamencie odsyłamy na prośbę gościa i na jego koszt.',
+    ],
+  },
+  {
+    title: 'Reklamacje',
+    items: [
+      `Reklamację można złożyć na adres e-mail: ${contact.email}. Odpowiadamy w ciągu 14 dni od jej otrzymania.`,
+      'W sprawach nieuregulowanych stosuje się przepisy prawa polskiego, w tym Kodeks cywilny i ustawę o prawach konsumenta.',
+    ],
+  },
+];
+
+const privacy = [
+  {
+    title: 'Kto jest administratorem danych',
+    items: [`${legal.controller}. Kontakt w sprawach danych: ${contact.email}.`],
+  },
+  {
+    title: 'Jakie dane i po co',
+    items: [
+      'Gdy dzwonisz, piszesz e-mail lub wiadomość na WhatsApp, przetwarzamy to, co nam podasz: zwykle imię, numer telefonu lub adres e-mail, termin pobytu i liczbę osób.',
+      'Używamy ich, żeby odpowiedzieć na zapytanie oraz zawrzeć i wykonać umowę najmu (art. 6 ust. 1 lit. b RODO).',
+      'Dane z rachunków i faktur przetwarzamy, bo wymagają tego przepisy podatkowe (art. 6 ust. 1 lit. c RODO).',
+      'Możemy też korzystać z danych w zakresie potrzebnym do ustalenia, dochodzenia lub obrony roszczeń (art. 6 ust. 1 lit. f RODO).',
+    ],
+  },
+  {
+    title: 'Jak długo',
+    items: [
+      `Czas przechowywania zapytań, które nie skończyły się rezerwacją: ${legal.inquiryRetention}.`,
+      'Dane z umów przechowujemy do upływu terminu przedawnienia roszczeń, a dokumenty rozliczeniowe przez czas wymagany przepisami podatkowymi.',
+    ],
+  },
+  {
+    title: 'Komu je przekazujemy',
+    items: [
+      'Dostawcom usług, z których korzystamy przy kontakcie i rozliczeniach: operatorowi poczty, operatorowi telefonii, biuru rachunkowemu i bankowi.',
+      'Jeśli piszesz przez WhatsApp, dane przetwarza także Meta Platforms Ireland Ltd. na własnych zasadach i mogą one trafić poza Europejski Obszar Gospodarczy. Jeśli wolisz tego uniknąć, zadzwoń lub napisz e-mail.',
+    ],
+  },
+  {
+    title: 'Twoje prawa',
+    items: [
+      'Możesz żądać dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także wnieść sprzeciw wobec przetwarzania opartego na art. 6 ust. 1 lit. f RODO.',
+      'Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.',
+      'Podanie danych jest dobrowolne, ale bez nich nie odpowiemy na zapytanie ani nie przyjmiemy rezerwacji. Nie podejmujemy decyzji w sposób zautomatyzowany i nie profilujemy.',
+    ],
+  },
+  {
+    title: 'Ta strona internetowa',
+    items: [
+      'Strona nie używa plików cookie, statystyk ani skryptów śledzących. Fonty i zdjęcia są wczytywane z tego samego serwera.',
+      'Strona działa na serwerach GitHub Pages (GitHub, Inc., USA), które ze względów bezpieczeństwa zapisują adresy IP odwiedzających.',
+      'Linki do Google Maps, ośrodków narciarskich i innych serwisów prowadzą poza tę stronę. Obowiązują tam zasady ich właścicieli.',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  page="legal"
+  title="Regulamin pobytu i polityka prywatności | Azymut 217"
+  description="Regulamin pobytu w apartamencie Azymut 217 w Kowarach oraz informacja o przetwarzaniu danych osobowych przy zapytaniach telefonicznych i mailowych."
+>
+  <div class="shell pt-6 pb-[clamp(3.5rem,2.5rem+4vw,6.5rem)] md:pt-12">
+    <h1 class="text-title leading-[1.02] tracking-tight">Informacje prawne</h1>
+    <p class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
+      <a href="#regulamin" class="text-link">Regulamin pobytu</a>
+      <a href="#prywatnosc" class="text-link">Polityka prywatności</a>
+    </p>
+    <p class="mt-6 text-ink-soft">Obowiązuje od: <Text value={legal.updatedAt} /></p>
+
+    {
+      [
+        { id: 'regulamin', heading: 'Regulamin pobytu', chapters: terms },
+        { id: 'prywatnosc', heading: 'Polityka prywatności', chapters: privacy },
+      ].map(({ id, heading, chapters }) => (
+        <section id={id} class="mt-16" aria-labelledby={`${id}-naglowek`}>
+          <h2 id={`${id}-naglowek`} class="border-b-2 border-wood pb-4 text-heading leading-tight">{heading}</h2>
+          {chapters.map(({ title, items }, i) => (
+            <div class="grid gap-x-16 gap-y-3 border-b border-line py-7 lg:grid-cols-[1fr_2fr]">
+              <h3 class="text-xl leading-snug">{i + 1}. {title}</h3>
+              <ul class="max-w-[68ch] space-y-3">
+                {items.map((item) => <li><Text value={item} /></li>)}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
