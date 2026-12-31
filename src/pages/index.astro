@@ -11,7 +11,7 @@ import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contactSection } from '@/lib/contact';
 import { azimuth } from '@/lib/geo';
-import { lodgingSchema } from '@/lib/schema';
+import { lodgingSchema, websiteSchema } from '@/lib/schema';
 
 const locale = 'pl';
 
@@ -45,7 +45,7 @@ const nearby = places.filter((place) => place.featured);
       ? 'Apartament na wynajem w ponadstuletniej kamienicy w Kowarach. Miejsce na rowery i narty, Wi-Fi do pracy zdalnej, rezerwacja bezpośrednio u właściciela.'
       : `Apartament w ponadstuletniej kamienicy w Kowarach, w Karkonoszach. Jest w przygotowaniu, otwarcie planujemy ${opening.planned}.`
   }
-  jsonLd={opening.isOpen ? await lodgingSchema() : undefined}
+  jsonLd={opening.isOpen ? [websiteSchema(), await lodgingSchema()] : websiteSchema()}
 >
   <section class="shell grid items-center gap-10 pt-4 pb-10 md:grid-cols-2 md:gap-14 md:pt-8 md:pb-14">
     <div>

@@ -5,6 +5,18 @@ import { isFilled } from './fillable';
 
 const absolute = (path: string) => new URL(path, site.url).href;
 
+/** Nazwa strony dla Google. Potrzebna tylko na stronie głównej, także przed otwarciem. */
+export function websiteSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${site.url}/#strona`,
+    name: site.name,
+    url: `${site.url}/`,
+    inLanguage: 'pl',
+  };
+}
+
 /**
  * Dane strukturalne obiektu. Google wymaga dla VacationRental liczby gości, współrzędnych i co najmniej 8 zdjęć.
  * Dopóki czegoś brakuje, strona podaje ogólniejszy typ LodgingBusiness, a znaczniki [UZUPEŁNIJ] nigdy tu nie trafiają.
