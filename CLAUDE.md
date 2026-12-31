@@ -48,7 +48,7 @@ npm run preview    # the built version
   `isFilled` keeps it out of links and of JSON-LD.
 - **The apartment is not open yet.** `opening` in `src/data/site.ts` switches the whole site. A new text, button or list must
   be correct in both states; `known()` of `src/lib/opening.ts` removes the entries that still have a marker.
-- **0 KB of JavaScript by default.** Only the gallery, the booking widget and the countdown have a script, in plain TypeScript. No
+- **0 KB of JavaScript by default.** Only the gallery, the booking widget, the countdown and the skyline (its start in older browsers) have a script, in plain TypeScript. No
   React, Vue, jQuery or library for the interface.
 - **No request to another server** before the visitor clicks: no external fonts, maps, statistics or cookies. The
   privacy policy promises this, so a change here also changes `src/pages/informacje-prawne.astro`.

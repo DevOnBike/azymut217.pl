@@ -73,6 +73,19 @@ const { path } = Astro.props;
     .binoculars {
       animation-name: raise-binoculars;
     }
+    /* Starsze Safari nie animuje kształtu (d): nogi tylko machają w biodrze, a lornetka jest od razu przy oczach. */
+    @supports not (d: path('M0 0')) {
+      .leg {
+        transform-origin: 0 -10.6px;
+        animation-name: swing;
+      }
+      .leg.far {
+        animation-name: swing-far;
+      }
+      .binoculars {
+        animation-name: none;
+      }
+    }
   }
   @media (prefers-reduced-motion: no-preference) and ((width < 48rem) or (height < 54rem)) {
     @supports (animation-timeline: view()) {
@@ -143,6 +156,16 @@ const { path } = Astro.props;
     }
     100% {
       d: path('M0 -10.6L-1.3 -5L-5.6 -0.6l1.8 0');
+    }
+  }
+  @keyframes swing {
+    50% {
+      rotate: 58deg;
+    }
+  }
+  @keyframes swing-far {
+    50% {
+      rotate: -58deg;
     }
   }
   @keyframes pole {

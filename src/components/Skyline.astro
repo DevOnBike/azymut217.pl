@@ -81,8 +81,31 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
   </figcaption>
 </figure>
 
+<script>
+  // Starsze przeglądarki (Safari przed 26, Firefox przed 159) nie znają animacji sterowanej przewijaniem.
+  // W nich scena czeka na początku i rusza, gdy panorama pojawi się na ekranie.
+  const skyline = document.querySelector('.skyline');
+  if (skyline && !CSS.supports('animation-timeline', 'view()')) {
+    const scene = skyline.getAnimations({ subtree: true });
+    for (const animation of scene) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        for (const animation of scene) animation.play();
+      },
+      { threshold: 0.5 },
+    ).observe(skyline);
+  }
+</script>
+
 <style>
   .skyline {
+    --sweep: 217;
+    --ride: 1;
     --degree: calc(max(13.75rem, 21.25vw) / 306 * 16);
     position: relative;
     height: calc(var(--degree) / 16 * 306);
@@ -192,8 +215,6 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
   }
   @media (prefers-reduced-motion: no-preference) {
     .skyline {
-      --sweep: 217;
-      --ride: 1;
       animation:
         sweep 2.4s cubic-bezier(0.3, 1.18, 0.45, 1) 0.2s both,
         ride 4.6s linear 0.2s both;
