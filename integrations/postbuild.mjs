@@ -10,7 +10,7 @@ const exists = (path) => stat(path).then(() => true, () => false);
  * Dwie rzeczy po zbudowaniu strony:
  * 1. @astrojs/sitemap zapisuje sitemap-index.xml i sitemap-0.xml. Przy jednej części indeks jest zbędny,
  *    więc zostaje jeden plik /sitemap.xml, czyli adres podany w robots.txt.
- * 2. Wypisuje, na których stronach zostały znaczniki [UZUPEŁNIJ].
+ * 2. Wypisuje, ile danych brakuje w src/data/site.ts i na których stronach widać znaczniki [UZUPEŁNIJ].
  *
  * @returns {import('astro').AstroIntegration}
  */
@@ -31,6 +31,9 @@ export default function postbuild() {
           await rm(index);
         }
         logger.info('Zapisano /sitemap.xml');
+
+        const missing = (await readFile('src/data/site.ts', 'utf8')).split("'[UZUPEŁNIJ").length - 1;
+        if (missing > 0) logger.warn(`src/data/site.ts: ${missing} × [UZUPEŁNIJ]`);
 
         const files = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('.html'));
         let total = 0;

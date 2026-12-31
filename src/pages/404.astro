@@ -1,5 +1,5 @@
 ---
-import { pathFor } from '@/i18n';
+import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
@@ -16,7 +16,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     </p>
     <p class="mt-8 flex flex-wrap gap-3">
       <a href={pathFor('home')} class="button button-primary">Wróć na stronę główną</a>
-      <a href={pathFor('booking')} class="button button-quiet">Rezerwacja i kontakt</a>
+      <a href={pathFor('booking')} class="button button-quiet">{ui.pl.nav.booking}</a>
     </p>
   </section>
 </BaseLayout>

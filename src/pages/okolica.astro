@@ -2,11 +2,12 @@
 import BearingDial from '@/components/BearingDial.astro';
 import GuideList from '@/components/GuideList.astro';
 import Text from '@/components/Text.astro';
-import { cycling, hiking, hikingNote, origin, places, practical, townSights, winter } from '@/data/site';
-import { pathFor } from '@/i18n';
+import { cycling, hiking, hikingNote, nearbySights, origin, places, practical, townSights, winter } from '@/data/site';
+import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contactSection } from '@/lib/contact';
 import { azimuth, distanceKm } from '@/lib/geo';
+import { known } from '@/lib/opening';
 
 const locale = 'pl';
 
@@ -47,6 +48,12 @@ const chapters = [
     intro: 'Dawne miasto górnicze. Większość rzeczy do zobaczenia mieści się w jednym popołudniu, także deszczowym.',
     items: townSights,
   },
+  {
+    id: 'atrakcje',
+    title: 'Atrakcje w pobliżu',
+    intro: 'Miejsca na pół dnia albo na gorszą pogodę, najdalej 25 minut samochodem od apartamentu.',
+    items: nearbySights,
+  },
 ];
 ---
 
@@ -65,7 +72,7 @@ const chapters = [
         />
       </p>
       <p class="mt-4 max-w-[60ch] text-ink-soft">
-        <Text value={`Wszystkie wartości liczymy od centrum Kowar (${origin.name}).`} />
+        <Text value="Odległości, kierunki i czasy liczymy od apartamentu. Są orientacyjne: zimą i w weekendy dojazd trwa dłużej." />
       </p>
       <ul class="mt-7 flex flex-wrap gap-x-7 gap-y-2" aria-label="Spis treści">
         {chapters.map(({ id, title }) => <li><a href={`#${id}`} class="text-link inline-block py-1">{title}</a></li>)}
@@ -114,7 +121,7 @@ const chapters = [
             <p class="mt-4 max-w-[34rem] text-ink-soft"><Text value={intro} /></p>
           </div>
           <div>
-            <GuideList items={items} />
+            <GuideList items={known(items)} />
             {note && <p class="mt-6 max-w-[62ch] rounded-[3px] bg-linen p-5"><Text value={note} /></p>}
           </div>
         </div>
@@ -126,13 +133,13 @@ const chapters = [
     <div>
       <h2 id="praktyczne-naglowek" class="text-heading leading-tight">Zakupy i jedzenie</h2>
       <p class="mt-4 max-w-[34rem] text-ink-soft">
-        <Text value="Codzienne zakupy załatwisz w centrum bez samochodu. Czas dojścia podajemy od ratusza." />
+        <Text value="Najbliżej jest Netto, kwadrans pieszo. Pozostałe sklepy i starówka są ok. 20 minut spacerem od apartamentu." />
       </p>
     </div>
     <div>
       <dl class="border-t border-line">
         {
-          practical.map(({ name, detail, time }) => (
+          known(practical).map(({ name, detail, time }) => (
             <div class="grid gap-x-6 border-b border-line py-4 sm:grid-cols-[12rem_1fr_auto]">
               <dt class="font-semibold">{name}</dt>
               <dd><Text value={detail} /></dd>
@@ -142,12 +149,12 @@ const chapters = [
         }
       </dl>
       <p class="mt-10 flex flex-wrap gap-3">
-        <a href={contactSection(locale)} class="button button-primary">Zapytaj o termin</a>
+        <a href={contactSection(locale)} class="button button-primary">{ui[locale].askForDates}</a>
         <a href={pathFor('apartment')} class="button button-quiet">Zobacz apartament</a>
       </p>
       <p class="mt-10 text-[0.9375rem] text-ink-soft">
-        Położenie miejsc i czasy przejazdu: © autorzy <a href="https://www.openstreetmap.org/copyright" class="underline underline-offset-4">OpenStreetMap</a>.
-        Czasy szlaków: mapa-turystyczna.pl. Stan na grudzień 2026.
+        Położenie miejsc i czasy dojścia: © autorzy <a href="https://www.openstreetmap.org/copyright" class="underline underline-offset-4">OpenStreetMap</a>.
+        Dojazd: średnia z tras Google Maps. Szlaki: mapa-turystyczna.pl. Stan na grudzień 2026.
       </p>
     </div>
   </section>

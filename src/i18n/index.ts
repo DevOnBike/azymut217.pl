@@ -5,6 +5,8 @@
  * 3. utwórz strony w src/pages/en/ i przekaż locale="en" do BaseLayout.
  * Nagłówek, stopka, pasek kontaktu i znaczniki hreflang dostosują się same.
  */
+import { opening } from '@/data/site';
+
 export const locales = ['pl'] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'pl';
@@ -49,13 +51,13 @@ export const ui: Record<Locale, UiStrings> = {
       home: 'Strona główna',
       apartment: 'Apartament',
       area: 'Okolica',
-      booking: 'Rezerwacja',
+      booking: opening.isOpen ? 'Rezerwacja' : 'Kontakt',
       legal: 'Informacje prawne',
     },
     call: 'Zadzwoń',
     write: 'Napisz e-mail',
     whatsapp: 'WhatsApp',
-    askForDates: 'Zapytaj o termin',
+    askForDates: opening.isOpen ? 'Zapytaj o termin' : 'Napisz do nas',
     phone: 'Telefon',
     email: 'E-mail',
   },

@@ -2,18 +2,27 @@
 import Gallery from '@/components/Gallery.astro';
 import Text from '@/components/Text.astro';
 import { galleryPhotos } from '@/data/photos';
-import { amenities, amenitiesNote, property, rooms, rules } from '@/data/site';
-import { pathFor } from '@/i18n';
+import { amenities, amenitiesNote, opening, property, rooms, rules } from '@/data/site';
+import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contactSection } from '@/lib/contact';
+import { known } from '@/lib/opening';
 
 const locale = 'pl';
 
-const facts = [
+const facts = known([
+  ...(opening.isOpen ? [] : [{ label: 'Otwarcie', value: `planowane ${opening.planned}` }]),
   { label: 'Powierzchnia', value: `${property.areaM2} m²` },
   { label: 'Pokoje', value: property.roomCount },
+  { label: 'Sypialnie', value: property.bedroomCount },
   { label: 'Goście', value: `do ${property.maxGuests} osób` },
   { label: 'Wi-Fi', value: property.wifiSpeed },
+]);
+const beforeOpening = [
+  'Zdjęcia gotowych wnętrz',
+  'Pełna lista wyposażenia',
+  'Cennik i wolne terminy',
+  'Godziny przyjazdu, parking i zasady pobytu',
 ];
 const shortRules = [
   { label: 'Zameldowanie', value: rules.checkIn },
@@ -28,8 +37,12 @@ const shortRules = [
 <BaseLayout
   page="apartment"
   locale={locale}
-  title="Apartament w Kowarach: układ, wyposażenie, zdjęcia | Azymut 217"
-  description="Salon z aneksem, sypialnia, łazienka i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Zobacz zdjęcia, pełną listę wyposażenia i zasady pobytu."
+  title={opening.isOpen ? 'Apartament w Kowarach: układ, wyposażenie, zdjęcia | Azymut 217' : 'Apartament w przygotowaniu: układ i plany | Azymut 217'}
+  description={
+    opening.isOpen
+      ? 'Salon z aneksem, dwie sypialnie, łazienka i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Zobacz zdjęcia, pełną listę wyposażenia i zasady pobytu.'
+      : `Salon z aneksem, dwie sypialnie, łazienka i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Otwarcie planujemy ${opening.planned}.`
+  }
 >
   <section class="shell grid gap-10 pt-6 pb-14 md:pt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
     <div>
@@ -37,12 +50,16 @@ const shortRules = [
       <div class="mt-7 max-w-[62ch] space-y-4 text-lg">
         <p>
           <Text
-            value="Kamienica ma ponad sto lat i jest po renowacji. Wnętrze jest współczesne i ciepłe: drewno, stonowane kolory, dużo światła i tylko te meble, które są potrzebne."
+            value={`Kamienica ma ponad sto lat i jest po renowacji. Wnętrze ${opening.isOpen ? 'jest' : 'będzie'} współczesne i ciepłe: drewno, stonowane kolory, dużo światła i tylko te meble, które są potrzebne.`}
           />
         </p>
         <p>
           <Text
-            value="Apartament jest urządzony tak, żeby dało się tu wygodnie spędzić zarówno dwie noce, jak i dwa tygodnie. Jest gdzie gotować, pracować i odstawić sprzęt po szlaku."
+            value={
+              opening.isOpen
+                ? 'Apartament jest urządzony tak, żeby dało się tu wygodnie spędzić zarówno dwie noce, jak i dwa tygodnie. Jest gdzie gotować, pracować i odstawić sprzęt po szlaku.'
+                : 'Przygotowujemy go tak, żeby dało się tu wygodnie spędzić zarówno dwie noce, jak i dwa tygodnie. Będzie gdzie gotować, pracować i odstawić sprzęt po szlaku.'
+            }
           />
         </p>
       </div>
@@ -59,10 +76,14 @@ const shortRules = [
     </dl>
   </section>
 
-  <section class="shell" aria-labelledby="galeria">
-    <h2 id="galeria" class="text-heading leading-tight">Zdjęcia</h2>
-    <div class="mt-8"><Gallery photos={galleryPhotos} /></div>
-  </section>
+  {
+    opening.isOpen && (
+      <section class="shell" aria-labelledby="galeria">
+        <h2 id="galeria" class="text-heading leading-tight">Zdjęcia</h2>
+        <div class="mt-8"><Gallery photos={galleryPhotos} /></div>
+      </section>
+    )
+  }
 
   <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="uklad">
     <h2 id="uklad" class="text-heading leading-tight">Układ pomieszczeń</h2>
@@ -73,7 +94,7 @@ const shortRules = [
             <h3 class="text-2xl leading-snug"><Text value={name} /></h3>
             <div>
               <p><Text value={description} /></p>
-              <p class="mt-1 text-ink-soft"><Text value={details} /></p>
+              {known([details]).map((text) => <p class="mt-1 text-ink-soft"><Text value={text} /></p>)}
             </div>
           </article>
         ))
@@ -81,7 +102,19 @@ const shortRules = [
     </div>
   </section>
 
-  <section class="bg-linen" aria-labelledby="wyposazenie">
+  {!opening.isOpen && <section class="bg-linen" aria-labelledby="przed-otwarciem">
+    <div class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <h2 id="przed-otwarciem" class="text-heading leading-tight">Co dodamy tu przed otwarciem</h2>
+      <div>
+        <ul class="border-t border-[#cfc5b2]">
+          {beforeOpening.map((item) => <li class="border-b border-[#cfc5b2] py-4 font-serif text-xl leading-snug"><Text value={item} /></li>)}
+        </ul>
+        <p class="mt-10"><a href={contactSection(locale)} class="button button-primary">{ui[locale].askForDates}</a></p>
+      </div>
+    </div>
+  </section>}
+
+  {opening.isOpen && <section class="bg-linen" aria-labelledby="wyposazenie">
     <div class="shell section">
       <h2 id="wyposazenie" class="text-heading leading-tight">Wyposażenie</h2>
       {amenitiesNote && <p class="mt-4"><Text value={amenitiesNote} /></p>}
@@ -98,9 +131,9 @@ const shortRules = [
         }
       </div>
     </div>
-  </section>
+  </section>}
 
-  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="zasady">
+  {opening.isOpen && <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="zasady">
     <div>
       <h2 id="zasady" class="text-heading leading-tight">Zasady pobytu</h2>
       <p class="mt-4"><a href={pathFor('legal')} class="text-link">Pełny regulamin</a></p>
@@ -117,9 +150,9 @@ const shortRules = [
         }
       </dl>
       <div class="mt-10 flex flex-wrap gap-3">
-        <a href={contactSection(locale)} class="button button-primary">Zapytaj o termin</a>
+        <a href={contactSection(locale)} class="button button-primary">{ui[locale].askForDates}</a>
         <a href={pathFor('booking')} class="button button-quiet">Zobacz cennik</a>
       </div>
     </div>
-  </section>
+  </section>}
 </BaseLayout>

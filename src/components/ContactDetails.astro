@@ -3,6 +3,7 @@ import Text from './Text.astro';
 import { contact } from '@/data/site';
 import { ui, type Locale } from '@/i18n';
 import { contactLinks } from '@/lib/contact';
+import { known } from '@/lib/opening';
 
 interface Props {
   locale: Locale;
@@ -10,11 +11,11 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = ui[locale];
-const rows = [
-  { label: t.phone, value: contact.phone, href: contactLinks.phone, note: contact.hours },
+const rows = known([
+  { label: t.phone, value: contact.phone, href: contactLinks.phone, note: known([contact.hours])[0] },
   { label: t.email, value: contact.email, href: contactLinks.email },
   { label: t.whatsapp, value: contact.whatsapp, href: contactLinks.whatsapp },
-];
+]);
 ---
 
 <dl class="border-t border-line">

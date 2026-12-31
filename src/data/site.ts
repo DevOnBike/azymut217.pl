@@ -6,7 +6,7 @@
  * `npm run build` wypisze strony, na których coś jeszcze zostało.
  */
 import type { Coordinates } from '@/lib/geo';
-import type { Fillable } from '@/lib/fillable';
+import { isFilled, type Fillable } from '@/lib/fillable';
 
 export const site = {
   name: 'Azymut 217',
@@ -15,12 +15,26 @@ export const site = {
     'Apartament na wynajem krótkoterminowy i workation w ponadstuletniej, odrestaurowanej kamienicy w Kowarach.',
 };
 
+/* ----------------------------------------------------------------- Otwarcie */
+
+/**
+ * Dopóki isOpen ma wartość false, strona zapowiada otwarcie: pasek na górze każdej podstrony, bez cennika,
+ * regulaminu, ilustracji zastępczych i znaczników [UZUPEŁNIJ]. W dniu startu rezerwacji wpisz true.
+ */
+export const opening = {
+  isOpen: false,
+  /** Dokończenie zdania „Otwarcie planujemy …”. */
+  planned: 'w połowie 2027 roku',
+  /** Dzień, do którego odlicza zegar na stronie głównej. Na razie środek roku; zmień, gdy ustalisz datę. */
+  countdownTo: '2027-07-01',
+};
+
 /* ------------------------------------------------------------------ Kontakt */
 
 export const contact = {
   /** Z numerem kierunkowym, np. '+48 600 700 800'. */
   phone: '[UZUPEŁNIJ: numer telefonu]',
-  email: '[UZUPEŁNIJ: np. kontakt@azymut217.pl]',
+  email: 'kontakt@azymut217.pl',
   /** Z numerem kierunkowym, np. '+48 600 700 800'. */
   whatsapp: '[UZUPEŁNIJ: numer WhatsApp]',
   /** Kiedy odbierasz telefon. */
@@ -40,11 +54,11 @@ export const location: {
   town: 'Kowary',
   region: 'Karkonosze',
   postalCode: '58-530',
-  street: '[UZUPEŁNIJ: ulica lub orientacyjna lokalizacja]',
+  street: 'ul. Jeleniogórska 32',
   /** Co najmniej 5 miejsc po przecinku: { lat: 50.12345, lng: 15.12345 }. Potrzebne do danych strukturalnych. */
-  coordinates: '[UZUPEŁNIJ: współrzędne]',
-  /** Na razie wskazuje miasto. Podmień na link „Udostępnij” z Google Maps. */
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kowary%2C%20Polska',
+  coordinates: { lat: 50.80371, lng: 15.82162 },
+  /** Wyszukiwanie adresu. Możesz podmienić na link „Udostępnij” z Google Maps. */
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Jeleniog%C3%B3rska%2032%2C%2058-530%20Kowary',
 };
 
 /* --------------------------------------------------------------- Apartament */
@@ -58,13 +72,13 @@ export const property: {
   registrationId: string;
 } = {
   /** Liczba, np. 80 */
-  areaM2: '[UZUPEŁNIJ: np. 80]',
+  areaM2: 80,
   /** Liczba, np. 3 */
-  roomCount: '[UZUPEŁNIJ: liczba pokoi]',
+  roomCount: 3,
   /** Liczba, np. 2 */
-  bedroomCount: '[UZUPEŁNIJ: liczba sypialni]',
+  bedroomCount: 2,
   /** Liczba, np. 4 */
-  maxGuests: '[UZUPEŁNIJ: np. 4–6]',
+  maxGuests: 6,
   /** Zmierzona prędkość, np. '300/100 Mb/s' */
   wifiSpeed: '[UZUPEŁNIJ: zmierzona prędkość, np. 300/100 Mb/s]',
   /** Stały identyfikator obiektu w danych strukturalnych. Nie zmieniaj go po publikacji. */
@@ -73,12 +87,18 @@ export const property: {
 
 export const keyFacts = [
   {
-    title: `${property.areaM2} m², do ${property.maxGuests} osób`,
+    title:
+      opening.isOpen || isFilled(property.maxGuests)
+        ? `${property.areaM2} m², do ${property.maxGuests} osób`
+        : `${property.areaM2} m²`,
     text: 'Wynajmujesz cały apartament, nie pokój w pensjonacie.',
   },
   {
     title: 'Wi-Fi i strefa pracy',
-    text: `Osobne miejsce do pracy i łącze ${property.wifiSpeed}.`,
+    text:
+      opening.isOpen || isFilled(property.wifiSpeed)
+        ? `Osobne miejsce do pracy i łącze ${property.wifiSpeed}.`
+        : 'Osobne miejsce do pracy, w którym da się spędzić cały dzień.',
   },
   {
     title: 'Miejsce na rowery i narty',
@@ -105,9 +125,9 @@ export const rooms = [
     details: '[UZUPEŁNIJ: metraż, sofa rozkładana lub nie, liczba miejsc przy stole]',
   },
   {
-    name: 'Sypialnia',
-    description: 'Oddzielny pokój do spania.',
-    details: '[UZUPEŁNIJ: liczba sypialni, rozmiar łóżek, strona świata]',
+    name: 'Dwie sypialnie',
+    description: 'Oddzielne pokoje do spania.',
+    details: '[UZUPEŁNIJ: rozmiar łóżek w każdej sypialni, strona świata]',
   },
   {
     name: 'Łazienka',
@@ -263,11 +283,11 @@ export const faq = [
 /* ------------------------------------------------------------------ Okolica */
 
 /**
- * Punkt, od którego liczone są wszystkie odległości i azymuty w serwisie.
- * Czasy przejazdu: OpenStreetMap (OSRM), zaokrąglone w górę. Czasy szlaków: mapa-turystyczna.pl.
- * Sprawdzone 31.12.2026.
+ * Punkt, od którego liczone są wszystkie odległości i azymuty w serwisie: budynek przy Jeleniogórskiej 32.
+ * Samochodem: średnia z tras, które proponuje Google Maps, bez korków. Pieszo po mieście: sieć dróg OpenStreetMap, 4,5 km/h.
+ * Czasy szlaków: mapa-turystyczna.pl. Sprawdzone 31.12.2026.
  */
-export const origin = { name: 'ratusz w Kowarach', lat: 50.79335, lng: 15.83548 };
+export const origin: Coordinates = { lat: 50.80371, lng: 15.82162 };
 
 export interface Place {
   id: string;
@@ -286,7 +306,7 @@ export const places: Place[] = [
     id: 'karpacz',
     name: 'Karpacz, centrum',
     coordinates: { lat: 50.7747, lng: 15.756 },
-    travel: '15 min samochodem',
+    travel: 'ok. 12 min samochodem',
     note: '8 km',
     featured: true,
     dial: 'left',
@@ -295,8 +315,8 @@ export const places: Place[] = [
     id: 'okraj',
     name: 'Przełęcz Okraj',
     coordinates: { lat: 50.74688, lng: 15.82367 },
-    travel: '20 min samochodem',
-    note: '14 km, początek szlaków na Skalny Stół i Śnieżkę',
+    travel: 'ok. 19 min samochodem',
+    note: '15 km, początek szlaków na Skalny Stół i Śnieżkę',
     featured: true,
     dial: 'right',
   },
@@ -320,7 +340,7 @@ export const places: Place[] = [
     id: 'rudawy',
     name: 'Rudawy Janowickie, Przełęcz Karpnicka',
     coordinates: { lat: 50.86026, lng: 15.87868 },
-    travel: '20 min samochodem',
+    travel: 'ok. 17 min samochodem',
     note: '12 km, wejście na Sokolik i Krzyżną Górę',
     featured: true,
   },
@@ -336,7 +356,7 @@ export const places: Place[] = [
     id: 'skalnik',
     name: 'Skalnik',
     coordinates: { lat: 50.80848, lng: 15.90006 },
-    travel: 'pieszo z Kowar, ok. 6 km w jedną stronę',
+    travel: 'pieszo, ok. 7 km w jedną stronę',
     note: '945 m n.p.m., najwyższy szczyt Rudaw Janowickich',
     dial: 'right',
   },
@@ -344,8 +364,8 @@ export const places: Place[] = [
     id: 'jelenia-gora',
     name: 'Jelenia Góra, dworzec',
     coordinates: { lat: 50.9027, lng: 15.756 },
-    travel: '25 min samochodem',
-    note: '16 km, najbliższy duży dworzec kolejowy',
+    travel: 'ok. 19 min samochodem',
+    note: '15 km, najbliższy duży dworzec kolejowy',
     featured: true,
     dial: 'left',
   },
@@ -362,13 +382,13 @@ export const hiking: GuideItem[] = [
   {
     name: 'Kowary – Przełęcz Okraj',
     meta: '7,2 km, ok. 2 godz. 50 min',
-    text: 'Szlak zaczyna się w centrum miasta, przy kościele. Prowadzą kolejno żółte, zielone i znów żółte znaki. Cała droga jest pod górę, więc dobrze zaplanować ją na początek dnia.',
+    text: 'Szlak zaczyna się w centrum miasta, przy kościele, ok. 20 min pieszo od apartamentu. Prowadzą kolejno żółte, zielone i znów żółte znaki. Cała droga jest pod górę, więc dobrze zaplanować ją na początek dnia.',
     link: { href: 'https://mapa-turystyczna.pl/route/3gk8b', label: 'Przebieg na mapa-turystyczna.pl' },
   },
   {
     name: 'Przełęcz Okraj – Skalny Stół',
     meta: '2,8 km, ok. 1 godz. 15 min',
-    text: 'Najkrótsza droga na grań z okolic Kowar. Niebieski szlak jest zamknięty od 15 marca do 31 maja ze względu na ochronę przyrody. Wtedy można wejść czerwonym przez Sowią Przełęcz, co zajmuje ok. 1 godz. 25 min.',
+    text: 'Najkrótsza droga na grań z okolic Kowar. Niebieski szlak jest co roku zamykany co najmniej od 15 marca do 31 maja, dla ochrony przyrody. Wtedy można wejść czerwonym przez Sowią Przełęcz, co zajmuje ok. 1 godz. 25 min.',
   },
   {
     name: 'Przełęcz Okraj – Śnieżka',
@@ -378,8 +398,8 @@ export const hiking: GuideItem[] = [
   },
   {
     name: 'Sokolik i Krzyżna Góra',
-    meta: 'Rudawy Janowickie, ok. 2 km od Przełęczy Karpnickiej',
-    text: 'Dwie skały widokowe nad Karpnikami i schronisko Szwajcarka po drodze. Dobry wybór na pół dnia albo na dzień, w którym w Karkonoszach leży chmura.',
+    meta: 'Przełęcz Karpnicka, 12 km, ok. 17 min samochodem',
+    text: 'Dwie skały widokowe ok. 2 km od przełęczy i schronisko Szwajcarka po drodze. Dobry wybór na pół dnia albo na dzień, w którym w Karkonoszach leży chmura.',
   },
 ];
 
@@ -389,12 +409,12 @@ export const hikingNote =
 export const cycling: GuideItem[] = [
   {
     name: 'Pasmo Rowerowe Olbrzymy',
-    meta: 'Przesieka, 17 km i ok. 30 min samochodem',
+    meta: 'Przesieka, 17 km, ok. 24 min samochodem',
     text: 'Około 70 km ścieżek MTB w dwóch częściach: przy Przesiece i przy Piechowicach. Część przy Przesiece jest łatwiejsza, ale odcinek Czart wymaga dobrej techniki.',
   },
   {
     name: 'Podjazd na Przełęcz Okraj',
-    meta: '14 km z centrum Kowar, ok. 580 m w górę',
+    meta: '15 km od apartamentu, ok. 600 m w górę',
     text: 'Asfaltowy podjazd na 1046 m n.p.m. Na górze jest schronisko, a dalej droga schodzi do czeskiej Małej Upy.',
   },
   {
@@ -406,52 +426,100 @@ export const cycling: GuideItem[] = [
 
 export const winter: GuideItem[] = [
   {
+    name: 'Winterpol Biały Jar, Karpacz',
+    meta: '10 km, ok. 17 min samochodem',
+    text: 'Trzy trasy o długości 600, 800 i 1100 m, najdłuższa jest niebieska. Dwie są oświetlone, więc pojeździsz też wieczorem. Na górę wozi sześcioosobowa kolej krzesełkowa, a do nauki jest osobny stok z wyciągiem.',
+    link: { href: 'https://winterpol.eu/pogoda-karpacz', label: 'Warunki na stronie ośrodka' },
+  },
+  {
     name: 'Karpacz Ski Arena, Kopa',
-    meta: '10 km, ok. 25 min samochodem',
-    text: 'Najbliższy ośrodek zjazdowy po polskiej stronie. Trasy od 700 do 1500 m i osobna strefa do nauki. Główna kolej krzesełkowa ma niecałe 2,3 km i kończy się na wysokości 1377 m.',
+    meta: '12 km, ok. 20 min samochodem',
+    text: 'Trasy od 700 do 1500 m i łatwy stok do nauki. Główna kolej krzesełkowa ma niecałe 2,3 km i kończy się na wysokości 1377 m. Przy silnym wietrze kolej staje, więc rano sprawdź warunki.',
     link: { href: 'https://karpaczskiarena.pl/', label: 'Warunki na stronie ośrodka' },
   },
   {
     name: 'SKiMU, Mała Upa',
-    meta: '14 km, ok. 20 min samochodem, Czechy',
+    meta: '15 km, ok. 20 min samochodem, Czechy',
     text: 'Ośrodek tuż za Przełęczą Okraj, z 13 trasami zjazdowymi. Dla biegaczy są trzy trasy o łącznej długości 13 km.',
     link: { href: 'https://www.skimu.cz/pl/', label: 'Warunki na stronie ośrodka' },
-  },
-  {
-    name: 'Polana Jakuszycka',
-    meta: '39 km, ok. 55 min samochodem',
-    text: 'Główny ośrodek narciarstwa biegowego w regionie. Dalej niż Mała Upa, ale z dużo większym wyborem tras.',
   },
 ];
 
 export const townSights: GuideItem[] = [
   {
-    name: 'Kopalnia Podgórze',
-    meta: 'ul. Podgórze 54, ok. 15 min samochodem',
-    text: 'Dawna kopalnia uranu z trasą podziemną o długości 1600 m. Zwiedzanie z przewodnikiem trwa ok. 80 minut. W środku jest ok. 8°C, więc kurtka przyda się także latem.',
-    link: { href: 'https://kopalniapodgorze.pl/', label: 'Godziny i bilety' },
+    name: 'Muzeum Sentymentów',
+    meta: 'ul. Zamkowa 9, ok. 15 min pieszo',
+    text: '17 pokoi tematycznych w dawnej fabryce dywanów, razem ok. 1000 m². Od maja do października czynne codziennie, od listopada do kwietnia w weekendy, a w ferie znów codziennie. Budynek nie jest ogrzewany.',
+    link: { href: 'https://muzeumsentymentow.pl/', label: 'Godziny i bilety' },
   },
   {
     name: 'Park Miniatur Zabytków Dolnego Śląska',
-    meta: 'ul. Zamkowa 9, ok. 20 min pieszo z centrum',
-    text: 'Modele dolnośląskich zamków, pałaców i kamienic w skali 1:25. Czynny codziennie w godzinach 10:00–16:00.',
-    link: { href: 'https://park-miniatur.com/', label: 'Godziny i bilety' },
+    meta: 'ul. Zamkowa 9, ok. 20 min pieszo',
+    text: 'Modele dolnośląskich zamków, pałaców i kamienic w skali 1:25. Czynny przez cały rok, codziennie w godzinach 10:00–16:00.',
+    link: { href: 'https://www.park-miniatur.com/pl/informacje-i-ceny/', label: 'Godziny i bilety' },
   },
   {
     name: 'Starówka i Dom Tradycji',
-    meta: 'ul. 1 Maja i ul. Górnicza 1, centrum',
-    text: 'Deptak z odnowionymi kamienicami i ratuszem, a kilka kroków dalej małe muzeum o górniczej historii miasta.',
+    meta: 'ul. 1 Maja i ul. Górnicza 1, ok. 20 min pieszo',
+    text: 'Deptak z odnowionymi kamienicami i ratuszem, a kilka kroków dalej małe muzeum o górniczej historii miasta. Muzeum jest bezpłatne, czynne we wtorki, czwartki i soboty 11:00–15:00, a w wakacje i ferie codziennie.',
+    link: { href: 'https://turysta.kowary.pl/atrakcje_turystyczne/dom-tradycji-miasta-kowary/', label: 'Godziny na stronie miasta' },
+  },
+  {
+    name: 'Sztolnie Kowary',
+    meta: 'ul. Podgórze 48, 7 km, ok. 11 min samochodem',
+    text: 'Kopalnia Liczyrzepa: 1200 m oświetlonej trasy podziemnej, ok. godziny z przewodnikiem. Wejścia codziennie, co godzinę od 10:00 do 16:00.',
+    link: { href: 'https://kopalniauranu.pl/', label: 'Godziny i bilety' },
+  },
+  {
+    name: 'Kopalnia Podgórze',
+    meta: 'ul. Podgórze 54, 8 km, ok. 14 min samochodem',
+    text: 'Druga z kowarskich kopalni uranu, z trasą podziemną o długości 1600 m. Zwiedzanie z przewodnikiem trwa ok. 80 minut. W środku jest ok. 8°C, więc kurtka przyda się także latem.',
+    link: { href: 'https://www.kopalniapodgorze.pl/', label: 'Godziny i bilety' },
+  },
+];
+
+export const nearbySights: GuideItem[] = [
+  {
+    name: 'Park w Bukowcu',
+    meta: '3 km, ok. 6 min samochodem',
+    text: 'Park krajobrazowy przy pałacu hrabiego Redena: stawy, herbaciarnia, opactwo i wieża widokowa. Wstęp do parku jest bezpłatny, a na spokojny spacer potrzeba 2–3 godzin.',
+  },
+  {
+    name: 'Western City, Ścięgny',
+    meta: '7 km, ok. 11 min samochodem',
+    text: 'Park rozrywki w stylu Dzikiego Zachodu, najlepszy z dziećmi. Przed wyjazdem sprawdź godziny na stronie parku.',
+    link: { href: 'https://western.com.pl/', label: 'Godziny i bilety' },
+  },
+  {
+    name: 'Muzeum Zabawek, Karpacz',
+    meta: 'ul. Kolejowa 3, 7 km, ok. 11 min samochodem',
+    text: 'Około 300 lat historii zabawki w budynku dawnego dworca. Czynne od wtorku do piątku 9:00–16:30, w weekendy 10:00–17:30. W poniedziałki zamknięte.',
+    link: { href: 'https://muzeumzabawek.pl/', label: 'Godziny i bilety' },
+  },
+  {
+    name: 'Karkonoskie Tajemnice, Karpacz',
+    meta: 'ul. Mickiewicza 1a, 9 km, ok. 15 min samochodem',
+    text: 'Multimedialna wystawa w podziemiach o Duchu Gór i karkonoskich legendach. Czynna codziennie 10:00–18:00, dobra na deszczowy dzień.',
+    link: { href: 'https://karkonoskietajemnice.pl/', label: 'Godziny i bilety' },
+  },
+  {
+    name: 'Świątynia Wang, Karpacz',
+    meta: 'ul. Na Śnieżkę 8, 13 km, ok. 22 min samochodem',
+    text: 'Kościół z XII wieku w górnej części Karpacza. Od 15 kwietnia do 31 października można go zwiedzać 9:00–18:00, w pozostałych miesiącach do 17:00. W niedziele i święta wejście jest po 11:30.',
+    link: { href: 'https://wang.com.pl/', label: 'Godziny i bilety' },
   },
 ];
 
 export const practical = [
-  { name: 'Carrefour Market', detail: 'ul. Staszica 20', time: '3 min pieszo' },
-  { name: 'Dino', detail: 'ul. Jagiellończyka 1', time: '3 min pieszo' },
-  { name: 'Biedronka', detail: 'ul. Matejki 3', time: '7 min pieszo' },
-  { name: 'Netto', detail: 'ul. Dworcowa 15', time: '15 min pieszo' },
-  { name: 'Apteka', detail: 'przy ratuszu', time: '1 min pieszo' },
+  { name: 'Ameryka Restobar', detail: 'ul. Jeleniogórska 2a, burgery i dania z grilla', time: 'ok. 12 min pieszo' },
+  { name: 'Netto', detail: 'ul. Dworcowa 15', time: 'ok. 13 min pieszo' },
+  { name: 'Apteka Śnieżka', detail: 'w drodze do centrum', time: 'ok. 17 min pieszo' },
+  { name: 'Zajazd Przywodzie', detail: 'ul. Rzemieślnicza 1b, kuchnia polska', time: 'ok. 18 min pieszo' },
+  { name: 'Biedronka', detail: 'ul. Matejki 3', time: 'ok. 21 min pieszo' },
+  { name: 'Smaki Natury', detail: 'ul. 1 Maja 4, restauracja przy ratuszu', time: 'ok. 21 min pieszo' },
+  { name: 'Carrefour Market', detail: 'ul. Staszica 20', time: 'ok. 23 min pieszo' },
+  { name: 'Dino', detail: 'ul. Jagiellończyka 1', time: 'ok. 24 min pieszo' },
   { name: 'Piekarnia', detail: '[UZUPEŁNIJ: polecana piekarnia i godziny]', time: '[UZUPEŁNIJ]' },
-  { name: 'Restauracje', detail: '[UZUPEŁNIJ: 2–3 sprawdzone miejsca]', time: '[UZUPEŁNIJ]' },
 ];
 
 /* ------------------------------------------------------------ Dane prawne */

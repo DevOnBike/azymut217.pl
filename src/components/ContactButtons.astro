@@ -1,6 +1,6 @@
 ---
 import { ui, type Locale } from '@/i18n';
-import { contactLinks, contactSection } from '@/lib/contact';
+import { contactLinks } from '@/lib/contact';
 
 interface Props {
   locale: Locale;
@@ -8,11 +8,17 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = ui[locale];
-const fallback = contactSection(locale);
+const links = [
+  { href: contactLinks.phone, label: t.call },
+  { href: contactLinks.email, label: t.write },
+  { href: contactLinks.whatsapp, label: t.whatsapp },
+].filter(({ href }) => href);
 ---
 
 <ul class="flex flex-wrap gap-3">
-  <li><a href={contactLinks.phone ?? fallback} class="button button-light">{t.call}</a></li>
-  <li><a href={contactLinks.email ?? fallback} class="button button-outline-light">{t.write}</a></li>
-  <li><a href={contactLinks.whatsapp ?? fallback} class="button button-outline-light">{t.whatsapp}</a></li>
+  {
+    links.map(({ href, label }, i) => (
+      <li><a href={href} class:list={['button', i === 0 ? 'button-light' : 'button-outline-light']}>{label}</a></li>
+    ))
+  }
 </ul>

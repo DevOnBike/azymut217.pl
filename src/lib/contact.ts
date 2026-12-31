@@ -1,9 +1,14 @@
-import { contact } from '@/data/site';
+import { contact, opening } from '@/data/site';
 import { pathFor, type Locale } from '@/i18n';
 import { isFilled } from './fillable';
 
-const inquirySubject = 'Zapytanie o termin – Azymut 217';
-const inquiryBody = 'Dzień dobry,\n\nproszę o informację o wolnym terminie.\n\nPrzyjazd: \nWyjazd: \nLiczba osób: \n';
+const inquirySubject = opening.isOpen ? 'Zapytanie o termin – Azymut 217' : 'Pytanie o apartament Azymut 217';
+const inquiryBody = opening.isOpen
+  ? 'Dzień dobry,\n\nproszę o informację o wolnym terminie.\n\nPrzyjazd: \nWyjazd: \nLiczba osób: \n'
+  : 'Dzień dobry,\n\n';
+const chatText = opening.isOpen
+  ? 'Dzień dobry, piszę w sprawie wolnego terminu w Azymut 217.'
+  : 'Dzień dobry, mam pytanie o apartament Azymut 217.';
 
 export interface ContactLinks {
   phone: string | null;
@@ -18,9 +23,9 @@ export const contactLinks: ContactLinks = {
     ? `mailto:${contact.email}?subject=${encodeURIComponent(inquirySubject)}&body=${encodeURIComponent(inquiryBody)}`
     : null,
   whatsapp: isFilled(contact.whatsapp)
-    ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Dzień dobry, piszę w sprawie wolnego terminu w Azymut 217.')}`
+    ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(chatText)}`
     : null,
 };
 
-/** Miejsce, do którego prowadzą przyciski, dopóki brakuje numeru lub adresu. */
+/** Sekcja ze wszystkimi danymi kontaktowymi. */
 export const contactSection = (locale: Locale) => `${pathFor('booking', locale)}#kontakt`;

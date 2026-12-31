@@ -1,9 +1,11 @@
 ---
 /**
- * Znak rozpoznawczy strony: prawdziwa linia Karkonoszy widziana z centrum Kowar,
- * z zaznaczonym azymutem 217°. Dane: src/data/horizon.ts.
+ * Znak rozpoznawczy strony: prawdziwa linia Karkonoszy widziana spod apartamentu,
+ * z zaznaczonym azymutem 217°, czyli kierunkiem na Śnieżkę. Dane: src/data/horizon.ts.
  */
 import { horizonLayers, horizonStart, horizonStep } from '@/data/horizon';
+import { origin, places } from '@/data/site';
+import { azimuth } from '@/lib/geo';
 
 const UNITS = 16; // jednostek SVG na stopień azymutu
 const STRETCH = 1.5; // przewyższenie
@@ -15,20 +17,20 @@ const y = (angle: number) => +(GROUND - angle * UNITS * STRETCH).toFixed(1);
 const ridge = (angles: number[]) =>
   `M0 ${HEIGHT}` + angles.map((a, i) => `L${i * horizonStep * UNITS} ${y(a)}`).join('') + `L${WIDTH} ${HEIGHT}Z`;
 
-const angleAt = (azimuth: number) => {
-  const i = Math.round((azimuth - horizonStart) / horizonStep);
+const angleAt = (degree: number) => {
+  const i = Math.round((degree - horizonStart) / horizonStep);
   return Math.max(horizonLayers.far[i], horizonLayers.middle[i], horizonLayers.near[i]);
 };
 
-// Pozycje podpisów liczone od środka kadru (220°), więc zgadzają się przy każdej szerokości ekranu.
-const at = (azimuth: number) => `left:calc(50% + ${azimuth - 220} * var(--degree))`;
-const above = (azimuth: number) => `bottom:calc(${(HEIGHT - y(angleAt(azimuth))) / UNITS} * var(--degree))`;
+// Pozycje podpisów liczone od środka kadru, więc zgadzają się przy każdej szerokości ekranu.
+const center = horizonStart + 45;
+const at = (degree: number) => `left:calc(50% + ${degree - center} * var(--degree))`;
+const above = (degree: number) => `bottom:calc(${(HEIGHT - y(angleAt(degree))) / UNITS} * var(--degree))`;
 
-const peaks = [
-  { name: 'Skalny Stół', azimuth: 214, side: 'left' },
-  { name: 'Śnieżka', azimuth: 226.5, side: 'right' },
-] as const;
-const degrees = [180, 190, 200, 210, 220, 230, 240, 250, 260];
+const peaks = places
+  .filter((place) => ['okraj', 'skalny-stol'].includes(place.id))
+  .map((place) => ({ id: place.id, name: place.name, degree: azimuth(origin, place.coordinates) }));
+const degrees = [170, 180, 190, 200, 210, 220, 230, 240, 250];
 const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
   .map((i) => `M${i * UNITS} ${GROUND}v${(i + horizonStart) % 10 === 0 ? 14 : 7}`)
   .join('');
@@ -44,19 +46,18 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
       <path d={ticks} stroke="#c8a986" stroke-width="1"></path>
     </svg>
     {
-      peaks.map(({ name, azimuth, side }) => (
-        <span class:list={['peak', side]} style={`${at(azimuth)};${above(azimuth)}`}>
-          {name}
+      peaks.map(({ id, name, degree }) => (
+        <span class:list={['peak', id]} style={`${at(degree)};${above(degree)}`}>
+          <b>{degree}°</b> {name}
         </span>
       ))
     }
-    <span class="bearing" style={at(217)}><b>217°</b></span>
+    <span class="bearing" style={at(217)}><b>217° <small>Śnieżka</small></b></span>
     {degrees.map((d) => <span class="degree" style={at(d)}>{d}°</span>)}
   </div>
   <figcaption class="relative -mt-px bg-pine pb-6 text-paper">
     <p class="shell max-w-none text-center text-[0.9375rem] text-pretty">
-      Karkonosze widziane z centrum Kowar. Azymut 217° przechodzi między Skalnym Stołem a Śnieżką.
-      <span class="block text-[#c9d0c9]">Linia gór policzona z modelu terenu, przewyższona półtora raza.</span>
+      Karkonosze w kierunku, w którym patrzysz spod apartamentu. Azymut 217° prowadzi prosto na Śnieżkę.
     </p>
   </figcaption>
 </figure>
@@ -81,7 +82,9 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
     white-space: nowrap;
   }
   .peak {
-    padding-bottom: 1.6rem;
+    --stem: 1.6rem;
+    padding-bottom: var(--stem);
+    padding-left: 0.4rem;
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1;
@@ -91,19 +94,23 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
     position: absolute;
     bottom: 0.15rem;
     left: 0;
-    height: 1.9rem;
+    height: calc(var(--stem) + 0.3rem);
     border-left: 1px solid var(--color-ink);
   }
-  .peak.left {
-    translate: -100% 0;
-    padding-right: 0.4rem;
+  /* Grzbiet rośnie na prawo od Okraju, więc podpis stoi wyżej. Na wąskim ekranie Okraj jest poza kadrem. */
+  .peak.okraj {
+    --stem: 2rem;
   }
-  .peak.left::after {
-    left: auto;
-    right: 0;
+  @media (width < 52rem) {
+    .peak.okraj {
+      display: none;
+    }
   }
-  .peak.right {
-    padding-left: 0.4rem;
+  .peak b {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--color-bark);
   }
   .bearing {
     top: 0;
@@ -120,6 +127,13 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
     font-weight: 500;
     line-height: 1;
     color: var(--color-bark);
+  }
+  .bearing small {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    color: var(--color-ink);
   }
   .degree {
     bottom: calc(14 / 16 * var(--degree));

@@ -2,13 +2,15 @@
 import { Picture } from 'astro:assets';
 import BookingWidgetSlot from '@/components/BookingWidgetSlot.astro';
 import ContactButtons from '@/components/ContactButtons.astro';
+import Countdown from '@/components/Countdown.astro';
 import Skyline from '@/components/Skyline.astro';
 import Text from '@/components/Text.astro';
 import { photos, teaserPhotos } from '@/data/photos';
-import { keyFacts, places } from '@/data/site';
-import { pathFor } from '@/i18n';
+import { keyFacts, opening, origin, places } from '@/data/site';
+import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contactSection } from '@/lib/contact';
+import { azimuth } from '@/lib/geo';
 import { lodgingSchema } from '@/lib/schema';
 
 const locale = 'pl';
@@ -16,7 +18,7 @@ const locale = 'pl';
 const audiences = [
   {
     title: 'Góry i MTB',
-    text: 'Z Przełęczy Okraj wejdziesz na Skalny Stół w nieco ponad godzinę, a na Śnieżkę w trzy z kawałkiem. Ścieżki MTB w Przesiece są pół godziny jazdy stąd. Po powrocie rowery i narty mają swoje miejsce.',
+    text: 'Z Przełęczy Okraj wejdziesz na Skalny Stół w nieco ponad godzinę, a na Śnieżkę w trzy z kawałkiem. Ścieżki MTB w Przesiece są niecałe pół godziny jazdy stąd. Po powrocie rowery i narty mają swoje miejsce.',
   },
   {
     title: 'Workation',
@@ -24,7 +26,7 @@ const audiences = [
   },
   {
     title: 'Spokojny wypoczynek',
-    text: 'Kowary są mniejsze i cichsze od Karpacza, a mają własną starówkę, sklepy i podziemną trasę w dawnej kopalni. Do atrakcji Karpacza dojedziesz w kwadrans, wieczorem wracasz do spokojnego miasta.',
+    text: 'Kowary są mniejsze i cichsze od Karpacza, a mają własną starówkę, sklepy i podziemne trasy w dawnych kopalniach. Do atrakcji Karpacza dojedziesz w kwadrans, wieczorem wracasz do spokojnego miasta.',
   },
 ];
 const nearby = places.filter((place) => place.featured);
@@ -33,11 +35,19 @@ const nearby = places.filter((place) => place.featured);
 <BaseLayout
   page="home"
   locale={locale}
-  title="Azymut 217 – apartament w Kowarach, Karkonosze"
-  description="Apartament na wynajem w ponadstuletniej kamienicy w Kowarach. Miejsce na rowery i narty, Wi-Fi do pracy zdalnej, rezerwacja bezpośrednio u właściciela."
-  jsonLd={await lodgingSchema()}
+  title={
+    opening.isOpen
+      ? 'Azymut 217 – apartament w Kowarach, Karkonosze'
+      : `Apartament w Kowarach, otwarcie ${opening.planned} | Azymut 217`
+  }
+  description={
+    opening.isOpen
+      ? 'Apartament na wynajem w ponadstuletniej kamienicy w Kowarach. Miejsce na rowery i narty, Wi-Fi do pracy zdalnej, rezerwacja bezpośrednio u właściciela.'
+      : `Apartament w ponadstuletniej kamienicy w Kowarach, w Karkonoszach. Jest w przygotowaniu, otwarcie planujemy ${opening.planned}.`
+  }
+  jsonLd={opening.isOpen ? await lodgingSchema() : undefined}
 >
-  <section class="shell grid items-center gap-10 pt-4 pb-10 md:grid-cols-[1fr_1.1fr] md:gap-14 md:pt-8 md:pb-14">
+  <section class="shell grid items-center gap-10 pt-4 pb-10 md:grid-cols-2 md:gap-14 md:pt-8 md:pb-14">
     <div>
       <h1>
         <span class="block text-display leading-[0.95] tracking-tight">Azymut 217</span>{' '}
@@ -45,31 +55,43 @@ const nearby = places.filter((place) => place.featured);
           apartament w&nbsp;Karkonoszach
         </span>
       </h1>
-      <p class="mt-6 max-w-[34rem] text-lg">
-        Odnowione wnętrze w ponadstuletniej kamienicy w Kowarach, 15 minut samochodem od Karpacza i 20 minut od szlaków
-        na Przełęczy Okraj. Na miejscu masz bezpieczne miejsce na rowery i narty oraz Wi-Fi do pracy zdalnej.
+      {/* Tekst jest wyjustowany. \u00AD to dozwolone miejsce podziału wyrazu, \u00A0 i \u2060 trzymają słowa w jednym wierszu. */}
+      <p class="mt-6 text-justify text-lg">
+        <Text
+          value={
+            opening.isOpen
+              ? 'Odnowione wnętrze w ponad\u00ADstuletniej kamienicy w Kowarach, 15\u00A0minut\u00A0samochodem od Karpacza i 20 minut od szlaków na Przełęczy Okraj. Na miejscu masz bezpieczne miejsce na rowery i narty oraz Wi-\u2060Fi do pracy zdalnej.'
+              : 'Jeszcze nie przyjmujemy gości. Przygotowujemy apartament w ponad\u00ADstuletniej kamienicy w Kowarach, 15\u00A0minut\u00A0samochodem od Karpacza i 20 minut od szlaków na Przełęczy Okraj. Będzie w nim bezpieczne miejsce na rowery i narty oraz Wi-\u2060Fi do pracy zdalnej.'
+          }
+        />
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href={pathFor('apartment')} class="button button-primary">Sprawdź apartament</a>
-        <a href={contactSection(locale)} class="button button-quiet">Zapytaj o termin</a>
+        <a href={pathFor('apartment')} class="button button-primary">{opening.isOpen ? 'Sprawdź apartament' : 'Zobacz, co powstaje'}</a>
+        <a href={contactSection(locale)} class="button button-quiet">{ui[locale].askForDates}</a>
       </div>
     </div>
-    <Picture
-      src={photos.mainView.src}
-      alt={photos.mainView.alt}
-      formats={['avif', 'webp']}
-      widths={[480, 768, 1080, 1400]}
-      sizes="(min-width: 1248px) 38rem, (min-width: 768px) 50vw, 92vw"
-      loading="eager"
-      fetchpriority="high"
-      class="aspect-3/2 w-full rounded-[3px] object-cover"
-    />
+    {
+      opening.isOpen ? (
+        <Picture
+          src={photos.mainView.src}
+          alt={photos.mainView.alt}
+          formats={['avif', 'webp']}
+          widths={[480, 768, 1080, 1400]}
+          sizes="(min-width: 1248px) 38rem, (min-width: 768px) 50vw, 92vw"
+          loading="eager"
+          fetchpriority="high"
+          class="aspect-3/2 w-full rounded-[3px] object-cover"
+        />
+      ) : (
+        <Countdown />
+      )
+    }
   </section>
 
   <Skyline />
 
   <section class="shell section" aria-labelledby="konkrety">
-    <h2 id="konkrety" class="text-heading leading-tight">Najważniejsze w skrócie</h2>
+    <h2 id="konkrety" class="text-heading leading-tight">{opening.isOpen ? 'Najważniejsze w skrócie' : 'Czego możesz się spodziewać'}</h2>
     <ul class="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
       {
         keyFacts.map(({ title, text }) => (
@@ -82,7 +104,7 @@ const nearby = places.filter((place) => place.featured);
     </ul>
   </section>
 
-  <section class="shell" aria-labelledby="wnetrze">
+  {opening.isOpen && <section class="shell" aria-labelledby="wnetrze">
     <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
       <h2 id="wnetrze" class="text-heading leading-tight">Wnętrze</h2>
       <a href={pathFor('apartment')} class="text-link">Wszystkie zdjęcia i wyposażenie</a>
@@ -103,9 +125,9 @@ const nearby = places.filter((place) => place.featured);
         ))
       }
     </ul>
-  </section>
+  </section>}
 
-  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="dla-kogo">
+  <section class:list={['shell grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16', opening.isOpen ? 'section' : 'pb-[clamp(3.5rem,2.5rem+4vw,6.5rem)]']} aria-labelledby="dla-kogo">
     <h2 id="dla-kogo" class="text-heading leading-tight">Dla kogo jest to miejsce</h2>
     <div>
       {
@@ -128,14 +150,20 @@ const nearby = places.filter((place) => place.featured);
             value="Kowary leżą między Karkonoszami a Rudawami Janowickimi. Na szlak wyjdziesz prosto z miasta, a samochodem w 20 minut jesteś na Przełęczy Okraj, tuż przy czeskiej granicy."
           />
         </p>
+        <p class="mt-4 max-w-[34rem] text-ink-soft">
+          <Text value="Stopnie przy nazwach to azymut, czyli kierunek z apartamentu: 0° to północ, 90° wschód, 180° południe, 270° zachód." />
+        </p>
         <p class="mt-6"><a href={pathFor('area')} class="text-link">Szlaki, rower, narty i Kowary</a></p>
       </div>
       <dl>
         {
-          nearby.map(({ name, travel, note }) => (
+          nearby.map(({ name, coordinates, travel, note }) => (
             <div class="grid gap-x-6 border-t border-[#cfc5b2] py-4 sm:grid-cols-[1.15fr_1fr]">
-              <dt class="font-serif text-xl leading-snug">{name}</dt>
-              <dd>
+              <dt class="flex gap-3 font-serif text-xl leading-snug">
+                <span class="w-12 shrink-0 text-bark"><span class="sr-only">azymut </span>{azimuth(origin, coordinates)}°</span>
+                {name}
+              </dt>
+              <dd class="pl-15 sm:pl-0">
                 <span class="font-semibold">{travel}</span>
                 <span class="block text-ink-soft"><Text value={note} /></span>
               </dd>
@@ -148,17 +176,29 @@ const nearby = places.filter((place) => place.featured);
 
   <section class="bg-pine text-paper" aria-labelledby="rezerwacja">
     <div class="shell section">
-      <h2 id="rezerwacja" class="max-w-2xl text-title leading-[1.05]">Rezerwuj bezpośrednio u właściciela</h2>
+      <h2 id="rezerwacja" class="max-w-2xl text-title leading-[1.05]">
+        {opening.isOpen ? 'Rezerwuj bezpośrednio u właściciela' : <Text value={`Otwarcie planujemy ${opening.planned}`} />}
+      </h2>
       <p class="mt-6 max-w-[38rem] text-lg">
         <Text
-          value="Bez portalu nie ma prowizji, dlatego przy rezerwacji bezpośredniej dostajesz najniższą cenę. Podaj daty i liczbę osób, a odpowiemy, czy termin jest wolny i ile kosztuje cały pobyt."
+          value={
+            opening.isOpen
+              ? 'Bez portalu nie ma prowizji, dlatego przy rezerwacji bezpośredniej dostajesz najniższą cenę. Podaj daty i liczbę osób, a odpowiemy, czy termin jest wolny i ile kosztuje cały pobyt.'
+              : 'Rezerwacje jeszcze nie ruszyły. Cennik i wolne terminy podamy na tej stronie, a zarezerwujesz bezpośrednio u właściciela, bez prowizji portali. Jeśli masz pytanie, napisz.'
+          }
         />
       </p>
       <div class="mt-9"><ContactButtons locale={locale} /></div>
-      <p class="mt-8">
-        <a href={pathFor('booking')} class="text-link">Cennik, przebieg rezerwacji i częste pytania</a>
-      </p>
-      <div class="mt-10 empty:hidden"><BookingWidgetSlot /></div>
+      {
+        opening.isOpen && (
+          <>
+            <p class="mt-8">
+              <a href={pathFor('booking')} class="text-link">Cennik, przebieg rezerwacji i częste pytania</a>
+            </p>
+            <div class="mt-10 empty:hidden"><BookingWidgetSlot /></div>
+          </>
+        )
+      }
     </div>
   </section>
 </BaseLayout>

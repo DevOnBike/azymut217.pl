@@ -2,7 +2,7 @@
 import BookingWidgetSlot from '@/components/BookingWidgetSlot.astro';
 import ContactDetails from '@/components/ContactDetails.astro';
 import Text from '@/components/Text.astro';
-import { bookingSteps, faq, location, pricing } from '@/data/site';
+import { bookingSteps, faq, location, opening, pricing } from '@/data/site';
 import { pathFor } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contactSection } from '@/lib/contact';
@@ -14,18 +14,28 @@ const locale = 'pl';
 <BaseLayout
   page="booking"
   locale={locale}
-  title="Rezerwacja, cennik i kontakt | Azymut 217, Kowary"
-  description="Zarezerwuj apartament w Kowarach bez prowizji portali. Orientacyjny cennik sezonowy, przebieg rezerwacji w 3 krokach, telefon, e-mail i WhatsApp."
-  jsonLd={faqSchema()}
+  title={opening.isOpen ? 'Rezerwacja, cennik i kontakt | Azymut 217, Kowary' : 'Kontakt i planowane otwarcie | Azymut 217, Kowary'}
+  description={
+    opening.isOpen
+      ? 'Zarezerwuj apartament w Kowarach bez prowizji portali. Orientacyjny cennik sezonowy, przebieg rezerwacji w 3 krokach, telefon, e-mail i WhatsApp.'
+      : `Apartament w Kowarach jest w przygotowaniu, a rezerwacje jeszcze nie ruszyły. Otwarcie planujemy ${opening.planned}. Napisz, jeśli masz pytanie.`
+  }
+  jsonLd={opening.isOpen ? faqSchema() : undefined}
 >
   <section class="shell pt-6 pb-14 md:pt-12">
-    <h1 class="text-title leading-[1.02] tracking-tight">Rezerwacja bezpośrednia</h1>
+    <h1 class="text-title leading-[1.02] tracking-tight">
+      {opening.isOpen ? 'Rezerwacja bezpośrednia' : 'Rezerwacje jeszcze nie ruszyły'}
+    </h1>
     <p class="mt-6 max-w-[60ch] text-lg">
       <Text
-        value="Rezerwujesz u właściciela, bez portalu i jego prowizji. Dzięki temu płacisz mniej, a wszystkie ustalenia masz z jedną osobą."
+        value={
+          opening.isOpen
+            ? 'Rezerwujesz u właściciela, bez portalu i jego prowizji. Dzięki temu płacisz mniej, a wszystkie ustalenia masz z jedną osobą.'
+            : `Apartament jest w przygotowaniu, a otwarcie planujemy ${opening.planned}. Cennik, wolne terminy i zasady rezerwacji podamy na tej stronie. Zarezerwujesz bezpośrednio u właściciela, bez prowizji portali.`
+        }
       />
     </p>
-    <ol class="mt-12 grid gap-x-10 gap-y-9 md:grid-cols-3">
+    {opening.isOpen && <ol class="mt-12 grid gap-x-10 gap-y-9 md:grid-cols-3">
       {
         bookingSteps.map(({ title, text }, i) => (
           <li class="border-t-2 border-wood pt-4">
@@ -34,10 +44,10 @@ const locale = 'pl';
           </li>
         ))
       }
-    </ol>
+    </ol>}
   </section>
 
-  <section class="bg-linen" aria-labelledby="cennik">
+  {opening.isOpen && <section class="bg-linen" aria-labelledby="cennik">
     <div class="shell section">
       <h2 id="cennik" class="text-heading leading-tight">Cennik</h2>
       <p class="mt-4 max-w-[60ch]"><Text value={pricing.note} /></p>
@@ -57,9 +67,9 @@ const locale = 'pl';
       </dl>
       <p class="border-t border-[#cfc5b2] pt-6"><strong class="font-semibold">Dopłaty:</strong> <Text value={pricing.extras} /></p>
     </div>
-  </section>
+  </section>}
 
-  <section class="shell section" aria-labelledby="terminy">
+  {opening.isOpen && <section class="shell section" aria-labelledby="terminy">
     <h2 id="terminy" class="text-heading leading-tight">Wolne terminy</h2>
     <div class="mt-6">
       <BookingWidgetSlot>
@@ -71,13 +81,19 @@ const locale = 'pl';
         <p class="mt-6"><a href="#kontakt" class="button button-primary">Zapytaj o termin</a></p>
       </BookingWidgetSlot>
     </div>
-  </section>
+  </section>}
 
-  <section id="kontakt" class="shell grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="kontakt-naglowek">
+  <section id="kontakt" class:list={['shell grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16', !opening.isOpen && 'pb-[clamp(3.5rem,2.5rem+4vw,6.5rem)]']} aria-labelledby="kontakt-naglowek">
     <div>
       <h2 id="kontakt-naglowek" class="text-heading leading-tight">Kontakt</h2>
       <p class="mt-4 max-w-[34rem] text-ink-soft">
-        <Text value="W wiadomości podaj daty, liczbę osób oraz liczbę rowerów lub par nart. To wystarczy, żeby od razu dostać cenę." />
+        <Text
+          value={
+            opening.isOpen
+              ? 'W wiadomości podaj daty, liczbę osób oraz liczbę rowerów lub par nart. To wystarczy, żeby od razu dostać cenę.'
+              : 'Odpowiemy na pytania o apartament, okolicę i termin otwarcia.'
+          }
+        />
       </p>
     </div>
     <div>
@@ -92,7 +108,7 @@ const locale = 'pl';
     </div>
   </section>
 
-  <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="pytania">
+  {opening.isOpen && <section class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="pytania">
     <h2 id="pytania" class="text-heading leading-tight">Częste pytania</h2>
     <div class="border-t border-line">
       {
@@ -113,5 +129,5 @@ const locale = 'pl';
         Nie ma tu odpowiedzi? <a href={contactSection(locale)} class="text-link">Zapytaj bezpośrednio</a>
       </p>
     </div>
-  </section>
+  </section>}
 </BaseLayout>

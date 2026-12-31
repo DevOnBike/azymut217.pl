@@ -1,7 +1,9 @@
 ---
 import Text from '@/components/Text.astro';
-import { booking, contact, legal, pricing, property, rules, site } from '@/data/site';
+import { booking, contact, legal, opening, pricing, property, rules, site } from '@/data/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { isFilled } from '@/lib/fillable';
+import { known } from '@/lib/opening';
 
 // Wzór do uzupełnienia. Przed publikacją powinien go sprawdzić prawnik.
 const terms = [
@@ -66,7 +68,9 @@ const terms = [
 const privacy = [
   {
     title: 'Kto jest administratorem danych',
-    items: [`${legal.controller}. Kontakt w sprawach danych: ${contact.email}.`],
+    items: [
+      `${opening.isOpen || isFilled(legal.controller) ? legal.controller : `Właściciel apartamentu ${site.name} w Kowarach`}. Kontakt w sprawach danych: ${contact.email}.`,
+    ],
   },
   {
     title: 'Jakie dane i po co',
@@ -112,20 +116,21 @@ const privacy = [
 
 <BaseLayout
   page="legal"
-  title="Regulamin pobytu i polityka prywatności | Azymut 217"
-  description="Regulamin pobytu w apartamencie Azymut 217 w Kowarach oraz informacja o przetwarzaniu danych osobowych przy zapytaniach telefonicznych i mailowych."
+  title={opening.isOpen ? 'Regulamin pobytu i polityka prywatności | Azymut 217' : 'Polityka prywatności | Azymut 217'}
+  description={`${opening.isOpen ? 'Regulamin pobytu w apartamencie Azymut 217 w Kowarach oraz informacja' : 'Informacja'} o przetwarzaniu danych osobowych przy zapytaniach telefonicznych i mailowych.`}
 >
   <div class="shell pt-6 pb-[clamp(3.5rem,2.5rem+4vw,6.5rem)] md:pt-12">
     <h1 class="text-title leading-[1.02] tracking-tight">Informacje prawne</h1>
     <p class="mt-6 flex flex-wrap gap-x-7 gap-y-2">
-      <a href="#regulamin" class="text-link">Regulamin pobytu</a>
+      {opening.isOpen && <a href="#regulamin" class="text-link">Regulamin pobytu</a>}
       <a href="#prywatnosc" class="text-link">Polityka prywatności</a>
     </p>
-    <p class="mt-6 text-ink-soft">Obowiązuje od: <Text value={legal.updatedAt} /></p>
+    {!opening.isOpen && <p class="mt-6 max-w-[60ch]">Regulamin pobytu opublikujemy tutaj, zanim ruszą rezerwacje.</p>}
+    {known([legal.updatedAt]).map((date) => <p class="mt-6 text-ink-soft">Obowiązuje od: <Text value={date} /></p>)}
 
     {
       [
-        { id: 'regulamin', heading: 'Regulamin pobytu', chapters: terms },
+        ...(opening.isOpen ? [{ id: 'regulamin', heading: 'Regulamin pobytu', chapters: terms }] : []),
         { id: 'prywatnosc', heading: 'Polityka prywatności', chapters: privacy },
       ].map(({ id, heading, chapters }) => (
         <section id={id} class="mt-16" aria-labelledby={`${id}-naglowek`}>
@@ -134,7 +139,7 @@ const privacy = [
             <div class="grid gap-x-16 gap-y-3 border-b border-line py-7 lg:grid-cols-[1fr_2fr]">
               <h3 class="text-xl leading-snug">{i + 1}. {title}</h3>
               <ul class="max-w-[68ch] space-y-3">
-                {items.map((item) => <li><Text value={item} /></li>)}
+                {known(items).map((item) => <li><Text value={item} /></li>)}
               </ul>
             </div>
           ))}

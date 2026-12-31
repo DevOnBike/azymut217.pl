@@ -14,6 +14,15 @@ npm run build    # wersja produkcyjna w dist/ i lista brakujących danych
 npm run preview  # podgląd wersji produkcyjnej
 ```
 
+## Otwarcie
+
+Strona zapowiada na razie otwarcie. Steruje tym `opening` na początku `src/data/site.ts`:
+
+- `planned` i `countdownTo`: termin w tekstach i dzień, do którego odlicza zegar na stronie głównej. Zmieniaj je razem.
+- `isOpen: false`: na każdej podstronie jest pasek „w przygotowaniu”, a cennik, regulamin, galeria i brakujące dane są ukryte.
+- `isOpen: true`: wraca pełna strona z rezerwacją. Zanim to opublikujesz, uzupełnij dane, zdjęcia i regulamin.
+  Żeby podejrzeć tę wersję, wpisz `true` i uruchom `npm run dev` bez wysyłania zmian.
+
 ## Co gdzie zmienić
 
 | Co | Gdzie |
@@ -24,7 +33,7 @@ npm run preview  # podgląd wersji produkcyjnej
 | Regulamin i polityka prywatności | `src/pages/informacje-prawne.astro` |
 | Kalendarz rezerwacji online | `bookingWidget` w `src/data/site.ts` |
 
-Brakujące dane mają znacznik `[UZUPEŁNIJ …]`. Na stronie są podświetlone na żółto, a `npm run build` podaje, ile ich zostało.
+Brakujące dane mają znacznik `[UZUPEŁNIJ …]`. Po otwarciu są na stronie podświetlone na żółto, przed otwarciem ukryte. `npm run build` podaje, ile ich zostało.
 
 Gdy wpiszesz współrzędne i liczbę gości, dane strukturalne na stronie głównej same zmienią typ
 z `LodgingBusiness` na `VacationRental`.
@@ -61,6 +70,6 @@ Każdy push do `main` buduje stronę i publikuje ją przez `.github/workflows/de
 
 ## Źródła danych
 
-- Położenie miejsc i czasy przejazdu: © autorzy OpenStreetMap (ODbL).
+- Położenie miejsc i czasy dojścia po mieście: © autorzy OpenStreetMap (ODbL). Czasy dojazdu: średnia z tras Google Maps.
 - Linia horyzontu w `src/data/horizon.ts`: Terrain Tiles (Mapzen, AWS Open Data), m.in. SRTM i EU-DEM.
 - Fonty: Brygada 1918 i Hanken Grotesk (SIL Open Font License).

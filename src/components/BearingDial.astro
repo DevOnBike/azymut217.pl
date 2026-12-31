@@ -1,5 +1,5 @@
 ---
-/** Róża azymutów: miejsca z okolicy w rzeczywistym kierunku i odległości od centrum Kowar. */
+/** Róża azymutów: miejsca z okolicy w rzeczywistym kierunku i odległości od apartamentu. */
 import { origin, places } from '@/data/site';
 import { azimuth, distanceKm } from '@/lib/geo';
 
@@ -51,7 +51,7 @@ const cardinals = [
     ))
   }
   <circle r="6" fill="#2c4238"></circle>
-  <text x="-9" y="-9" text-anchor="end" font-size="13" font-weight="600" fill="#1e2022">Kowary</text>
+  <text x="-9" y="-9" text-anchor="end" font-size="13" font-weight="600" fill="#1e2022">apartament</text>
   {
     points.map(({ name, x, y, left }) => (
       <>
