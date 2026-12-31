@@ -6,6 +6,8 @@
 import { horizonLayers, horizonStart, horizonStep } from '@/data/horizon';
 import { origin, places } from '@/data/site';
 import { azimuth } from '@/lib/geo';
+import Hiker from './Hiker.astro';
+import Rider from './Rider.astro';
 
 const UNITS = 16; // jednostek SVG na stopień azymutu
 const STRETCH = 1.5; // przewyższenie
@@ -30,6 +32,21 @@ const above = (degree: number) => `bottom:calc(${(HEIGHT - y(angleAt(degree))) /
 const peaks = places
   .filter((place) => ['okraj', 'skalny-stol'].includes(place.id))
   .map((place) => ({ id: place.id, name: place.name, degree: azimuth(origin, place.coordinates) }));
+
+/** Droga po grzbiecie między azymutami, wygładzona, żeby postać nie podskakiwała na załamaniach. */
+const track = (layer: number[], from: number, to: number, step: number) => {
+  const stops = Array.from({ length: (to - from) / step + 1 }, (_, i) => {
+    const offset = from + i * step - horizonStart;
+    return [offset * UNITS, y(layer[offset / horizonStep])];
+  });
+  const middles = stops.slice(1).map(([x, h], i) => `${(stops[i][0] + x) / 2} ${((stops[i][1] + h) / 2).toFixed(1)}`);
+  return `${stops[0].join(' ')}L${middles[0]}` + middles.slice(1).map((middle, i) => `Q${stops[i + 1].join(' ')} ${middle}`).join('');
+};
+// Rower: wzgórza nad miastem, zza lewej krawędzi za prawą. Wędrowiec: górna grań, od Przełęczy Okraj przez Skalny Stół pod Śnieżkę.
+const ride = `M-40 ${y(horizonLayers.near[0])}L${track(horizonLayers.near, 167, 257, 2)}H${WIDTH + 50}`;
+const crest = horizonLayers.middle.map((angle, i) => Math.max(angle, horizonLayers.far[i]));
+const walk = `M${track(crest, 179, 216, 1)}`;
+
 const degrees = [170, 180, 190, 200, 210, 220, 230, 240, 250];
 const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
   .map((i) => `M${i * UNITS} ${GROUND}v${(i + horizonStart) % 10 === 0 ? 14 : 7}`)
@@ -39,20 +56,22 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
 <figure>
   <div class="skyline" aria-hidden="true">
     <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice">
-      <path fill="#cfc7b5" d={ridge(horizonLayers.far)}></path>
-      <path fill="#8b9a89" d={ridge(horizonLayers.middle)}></path>
-      <path fill="#4a6253" d={ridge(horizonLayers.near)}></path>
+      <path class="ridge" style="--rise:1.1px" fill="#cfc7b5" d={ridge(horizonLayers.far)}></path>
+      <path class="ridge" style="--rise:0.7px" fill="#8b9a89" d={ridge(horizonLayers.middle)}></path>
+      <g class="ridge" style="--rise:0.7px"><Hiker path={walk} /></g>
+      <path class="ridge" style="--rise:0.35px" fill="#4a6253" d={ridge(horizonLayers.near)}></path>
+      <g class="ridge" style="--rise:0.35px"><Rider path={ride} /></g>
       <rect y={GROUND} width={WIDTH} height={HEIGHT - GROUND} fill="#2c4238"></rect>
       <path d={ticks} stroke="#c8a986" stroke-width="1"></path>
     </svg>
     {
       peaks.map(({ id, name, degree }) => (
-        <span class:list={['peak', id]} style={`${at(degree)};${above(degree)}`}>
+        <span class:list={['peak', id]} style={`${at(degree)};${above(degree)};--at:${degree}`}>
           <b>{degree}°</b> {name}
         </span>
       ))
     }
-    <span class="bearing" style={at(217)}><b>217° <small>Śnieżka</small></b></span>
+    <span class="bearing" style={at(217)}><b><span class="value">217°</span> <small>Śnieżka</small></b></span>
     {degrees.map((d) => <span class="degree" style={at(d)}>{d}°</span>)}
   </div>
   <figcaption class="relative -mt-px bg-pine pb-6 text-paper">
@@ -81,8 +100,9 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
     position: absolute;
     white-space: nowrap;
   }
+  /* Podpis stoi wyżej niż głowa wędrowca (32 jednostki), który przechodzi pod nim. */
   .peak {
-    --stem: 1.6rem;
+    --stem: max(1.6rem, 34 / 16 * var(--degree));
     padding-bottom: var(--stem);
     padding-left: 0.4rem;
     font-size: 0.9375rem;
@@ -97,11 +117,17 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
     height: calc(var(--stem) + 0.3rem);
     border-left: 1px solid var(--color-ink);
   }
-  /* Grzbiet rośnie na prawo od Okraju, więc podpis stoi wyżej. Na wąskim ekranie Okraj jest poza kadrem. */
+  /* Na prawo od Okraju grzbiet rośnie i rusza wędrowiec, więc podpis jest po lewej. Na wąskim ekranie by się nie zmieścił. */
   .peak.okraj {
-    --stem: 2rem;
+    translate: -100% 0;
+    padding-right: 0.4rem;
+    padding-left: 0;
   }
-  @media (width < 52rem) {
+  .peak.okraj::after {
+    right: 0;
+    left: auto;
+  }
+  @media (width < 70rem) {
     .peak.okraj {
       display: none;
     }
@@ -116,7 +142,6 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
     top: 0;
     bottom: calc(50 / 16 * var(--degree));
     border-left: 2px solid var(--color-bark);
-    transform-origin: top;
   }
   .bearing b {
     position: absolute;
@@ -148,16 +173,75 @@ const ticks = Array.from({ length: 89 }, (_, i) => i + 1)
       bottom: calc(6 / 16 * var(--degree));
     }
   }
+
+  /*
+   * Wejście: linia azymutu jedzie po skali jak igła kompasu i zatrzymuje się na 217°. Wszystko steruje jedna zmienna,
+   * --sweep (bieżący azymut): od niej zależy położenie linii, liczba, podniesienie grzbietów i to, które szczyty już minęła.
+   * Bez animacji --sweep ma od razu 217, więc widać gotowy obraz.
+   */
+  @property --sweep {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 217;
+  }
+  /* Droga rowerzysty i wędrowca, 0–1. Trwa krócej niż 5 s, bo dłuższy ruch wymagałby przycisku pauzy (WCAG 2.2.2). */
+  @property --ride {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .bearing {
-      animation: draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    .skyline {
+      --sweep: 217;
+      --ride: 1;
+      animation:
+        sweep 2.4s cubic-bezier(0.3, 1.18, 0.45, 1) 0.2s both,
+        ride 4.6s linear 0.2s both;
     }
-    @keyframes draw {
-      from {
-        clip-path: inset(0 -8rem 100% 0);
+    .bearing {
+      translate: calc((var(--sweep) - 217) * var(--degree));
+    }
+    .bearing small {
+      opacity: clamp(0, var(--sweep) - 215, 1);
+    }
+    .peak {
+      opacity: clamp(0, var(--sweep) - var(--at), 1);
+    }
+    .ridge {
+      transform: translateY(calc((217 - var(--sweep)) * var(--rise)));
+    }
+    @supports (counter-reset: azimuth calc(1.5)) {
+      .value {
+        font-size: 0;
       }
-      to {
-        clip-path: inset(-1rem -8rem 0 -1rem);
+      .value::before {
+        counter-reset: azimuth calc(var(--sweep));
+        content: counter(azimuth) '°';
+        font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+      }
+    }
+    @keyframes sweep {
+      from {
+        --sweep: 167;
+      }
+    }
+    @keyframes ride {
+      from {
+        --ride: 0;
+      }
+    }
+  }
+  /* Na telefonie i na laptopie panorama jest pod pierwszym ekranem, więc linią porusza przewijanie. */
+  @media (prefers-reduced-motion: no-preference) and ((width < 48rem) or (height < 54rem)) {
+    @supports (animation-timeline: view()) {
+      .skyline {
+        /* Osobne właściwości: skrót z animation-timeline po minifikacji jest dla Chrome nieważny. */
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1), linear;
+        animation-timeline: view();
+        view-timeline-name: --panorama;
+        animation-range: entry 60% cover 60%;
       }
     }
   }

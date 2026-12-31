@@ -1,0 +1,113 @@
+---
+/**
+ * Rowerzysta na panoramie. Punkt 0,0 to miejsce, w którym koła dotykają grzbietu.
+ * Jedzie po `path` i znika za prawą krawędzią: --ride (0–1, ustawia ją Skyline) to przebyta część drogi.
+ * Bez animacji stoi przed połową drogi, na lewo od linii azymutu.
+ */
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+---
+
+<g class="rider" style={`offset-path:path('${path}')`} fill="none" stroke="#1e2022" stroke-linecap="round" stroke-linejoin="round">
+  <path class="leg far" d="M-6 -25L1.6 -17.1L-4.6 -8.5l2.4 .3" stroke-width="2.6"></path>
+  {
+    [-13, 13].map((x) => (
+      <g class="wheel" stroke-width="1.5">
+        <circle cx={x} cy="-8" r="7.4" />
+        <path d={`M${x - 7} -8h14M${x} -15v14`} stroke-width="0.5" />
+      </g>
+    ))
+  }
+  <path d="M-13 -8L-1 -8.5L-5 -20L8 -21L-1 -8.5M-13 -8L-5 -20L-5.6 -23M-8.5 -23.2h5.5M13 -8L7.4 -24.5h3.6" stroke-width="1.6"></path>
+  <path class="leg" d="M-6 -25L3.3 -19.1L2.6 -8.5l2.4 .3" stroke-width="3"></path>
+  <path d="M-5.6 -26L2.4 -36" stroke="#75552f" stroke-width="6"></path>
+  <path d="M3 -35.5L6.6 -29.5L10.6 -25" stroke-width="2.4"></path>
+  <circle cx="6.4" cy="-42" r="3.1" fill="#1e2022" stroke="none"></circle>
+  <path d="M2.4 -42.6a4.2 4.2 0 0 1 8.2 -1.2z" fill="#f7f5f0" stroke-width="0.9"></path>
+</g>
+
+<style>
+  .rider {
+    offset-distance: 48%;
+  }
+  .wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: calc(var(--ride) * 32turn);
+  }
+  @supports not (offset-path: path('M0 0')) {
+    .rider {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rider {
+      offset-distance: calc(var(--ride) * 100%);
+    }
+    .leg {
+      animation: pedal 0.46s linear 0.2s 10;
+    }
+    .leg.far {
+      animation-name: pedal-far;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and ((width < 48rem) or (height < 54rem)) {
+    @supports (animation-timeline: view()) {
+      .leg {
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timeline: --panorama;
+        animation-range: entry 60% cover 60%;
+      }
+    }
+  }
+  @keyframes pedal {
+    0% {
+      d: path('M-6 -25L3.3 -19.1L2.6 -8.5l2.4 .3');
+    }
+    16.7% {
+      d: path('M-6 -25L0.3 -16L0.8 -5.4l2.4 .3');
+    }
+    33.3% {
+      d: path('M-6 -25L-0.2 -15.7L-2.8 -5.4l2.4 .3');
+    }
+    50% {
+      d: path('M-6 -25L1.6 -17.1L-4.6 -8.5l2.4 .3');
+    }
+    66.7% {
+      d: path('M-6 -25L3.8 -19.9L-2.8 -11.6l2.4 .3');
+    }
+    83.3% {
+      d: path('M-6 -25L4.5 -21.6L0.8 -11.6l2.4 .3');
+    }
+    100% {
+      d: path('M-6 -25L3.3 -19.1L2.6 -8.5l2.4 .3');
+    }
+  }
+  @keyframes pedal-far {
+    0% {
+      d: path('M-6 -25L1.6 -17.1L-4.6 -8.5l2.4 .3');
+    }
+    16.7% {
+      d: path('M-6 -25L3.8 -19.9L-2.8 -11.6l2.4 .3');
+    }
+    33.3% {
+      d: path('M-6 -25L4.5 -21.6L0.8 -11.6l2.4 .3');
+    }
+    50% {
+      d: path('M-6 -25L3.3 -19.1L2.6 -8.5l2.4 .3');
+    }
+    66.7% {
+      d: path('M-6 -25L0.3 -16L0.8 -5.4l2.4 .3');
+    }
+    83.3% {
+      d: path('M-6 -25L-0.2 -15.7L-2.8 -5.4l2.4 .3');
+    }
+    100% {
+      d: path('M-6 -25L1.6 -17.1L-4.6 -8.5l2.4 .3');
+    }
+  }
+</style>

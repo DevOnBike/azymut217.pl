@@ -1,0 +1,171 @@
+---
+/**
+ * Wędrowiec na grani. Punkt 0,0 to miejsce, w którym stoi. Idzie po `path`, na końcu odwraca się do widza
+ * i patrzy na niego przez lornetkę. Wszystko zależy od --ride (0–1, ustawia ją Skyline):
+ * do 0,78 idzie, do 0,86 się odwraca, potem podnosi lornetkę. Bez animacji od razu stoi z lornetką.
+ */
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+---
+
+<g class="hiker" style={`offset-path:path('${path}')`} fill="none" stroke="#1e2022" stroke-linecap="round" stroke-linejoin="round">
+  <g class="side">
+    <path class="leg far" d="M0 -10.6L-1.3 -5L-5.6 -0.6l1.8 0" stroke-width="1.9"></path>
+    <path class="leg" d="M0 -10.6L4.1 -6.5L5.6 -0.6l1.8 0" stroke-width="2.1"></path>
+    <path d="M-2.9 -17.4v4.6" stroke="#75552f" stroke-width="3.4"></path>
+    <path d="M0 -11.2L1 -17.4" stroke="#2c4238" stroke-width="3.8"></path>
+    <path class="pole" d="M1 -17L4.6 -12.6M4.4 -14.2L6.6 -0.6" stroke-width="1.1"></path>
+    <circle cx="1.8" cy="-21.4" r="2.1" fill="#1e2022" stroke="none"></circle>
+    <path d="M-0.8 -22.4h5.6M0.2 -23.2h3" stroke="#75552f" stroke-width="1.3"></path>
+  </g>
+  <g class="front">
+    <path d="M0 -17.2v4.4" stroke="#75552f" stroke-width="8.4"></path>
+    <path d="M-1.3 -10.6L-2 -0.6h-1.2M1.3 -10.6L2 -0.6h1.2" stroke-width="2.1"></path>
+    <path d="M0 -16.4v4.6" stroke="#2c4238" stroke-width="5.8"></path>
+    <circle cy="-21.2" r="2.4" fill="#1e2022" stroke="none"></circle>
+    <path d="M-3.4 -23.2h6.8M-1.5 -24.1h3" stroke="#75552f" stroke-width="1.3"></path>
+    <path class="arms" d="M-3 -17L-6.2 -17.6L-2.6 -20.8M3 -17L6.2 -17.6L2.6 -20.8" stroke-width="1.6"></path>
+    <path class="binoculars" d="M-1.7 -21h.01M1.7 -21h.01" stroke-width="3.9"></path>
+    <path class="binoculars" d="M-1.7 -21h.01M1.7 -21h.01" stroke="#f7f5f0" stroke-width="2.3"></path>
+  </g>
+</g>
+
+<style>
+  .hiker {
+    offset-distance: min(100%, var(--ride) / 0.78 * 100%);
+    offset-rotate: 0deg;
+    opacity: clamp(0, var(--ride) * 10, 1);
+    transform: scale(1.3);
+  }
+  /* Obrót: sylwetka z boku zwęża się do zera, a po niej rozszerza się ta od przodu. */
+  .side {
+    transform: scaleX(clamp(0, (0.82 - var(--ride)) / 0.04, 1));
+  }
+  .front {
+    transform: scaleX(clamp(0, (var(--ride) - 0.82) / 0.04, 1));
+  }
+  .pole {
+    transform-origin: 1px -17px;
+  }
+  @supports not (offset-path: path('M0 0')) {
+    .hiker {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .leg,
+    .pole {
+      animation: step 0.383s linear 0.2s 12;
+    }
+    .leg.far {
+      animation-name: step-far;
+    }
+    .pole {
+      animation-name: pole;
+    }
+    .arms,
+    .binoculars {
+      animation: raise-arms 4.6s linear 0.2s both;
+    }
+    .binoculars {
+      animation-name: raise-binoculars;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and ((width < 48rem) or (height < 54rem)) {
+    @supports (animation-timeline: view()) {
+      .leg,
+      .pole,
+      .arms,
+      .binoculars {
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timeline: --panorama;
+        animation-range: entry 60% cover 60%;
+      }
+    }
+  }
+  @keyframes step {
+    0% {
+      d: path('M0 -10.6L4.1 -6.5L5.6 -0.6l1.8 0');
+    }
+    12.5% {
+      d: path('M0 -10.6L4.2 -6.5L2.8 -0.6l1.8 0');
+    }
+    25% {
+      d: path('M0 -10.6L3.2 -5.8L0 -0.6l1.8 0');
+    }
+    37.5% {
+      d: path('M0 -10.6L1.4 -5L-2.8 -0.6l1.8 0');
+    }
+    50% {
+      d: path('M0 -10.6L-1.3 -5L-5.6 -0.6l1.8 0');
+    }
+    62.5% {
+      d: path('M0 -10.6L2.7 -5.4L-2.8 -2.7l1.8 0');
+    }
+    75% {
+      d: path('M0 -10.6L4.8 -7.4L0 -3.6l1.8 0');
+    }
+    87.5% {
+      d: path('M0 -10.6L5.3 -8.3L2.8 -2.7l1.8 0');
+    }
+    100% {
+      d: path('M0 -10.6L4.1 -6.5L5.6 -0.6l1.8 0');
+    }
+  }
+  @keyframes step-far {
+    0% {
+      d: path('M0 -10.6L-1.3 -5L-5.6 -0.6l1.8 0');
+    }
+    12.5% {
+      d: path('M0 -10.6L2.7 -5.4L-2.8 -2.7l1.8 0');
+    }
+    25% {
+      d: path('M0 -10.6L4.8 -7.4L0 -3.6l1.8 0');
+    }
+    37.5% {
+      d: path('M0 -10.6L5.3 -8.3L2.8 -2.7l1.8 0');
+    }
+    50% {
+      d: path('M0 -10.6L4.1 -6.5L5.6 -0.6l1.8 0');
+    }
+    62.5% {
+      d: path('M0 -10.6L4.2 -6.5L2.8 -0.6l1.8 0');
+    }
+    75% {
+      d: path('M0 -10.6L3.2 -5.8L0 -0.6l1.8 0');
+    }
+    87.5% {
+      d: path('M0 -10.6L1.4 -5L-2.8 -0.6l1.8 0');
+    }
+    100% {
+      d: path('M0 -10.6L-1.3 -5L-5.6 -0.6l1.8 0');
+    }
+  }
+  @keyframes pole {
+    50% {
+      rotate: 16deg;
+    }
+  }
+  @keyframes raise-arms {
+    0%,
+    88% {
+      d: path('M-3 -17L-5 -13.6L-1.6 -13.4M3 -17L5 -13.6L1.6 -13.4');
+    }
+    96% {
+      d: path('M-3 -17L-6.2 -17.6L-2.6 -20.8M3 -17L6.2 -17.6L2.6 -20.8');
+    }
+  }
+  @keyframes raise-binoculars {
+    0%,
+    88% {
+      translate: 0 7.4px;
+    }
+    96% {
+      translate: 0 0;
+    }
+  }
+</style>
