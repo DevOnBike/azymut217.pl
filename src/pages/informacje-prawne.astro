@@ -18,10 +18,11 @@ const terms = [
   {
     title: 'Rezerwacja i płatność',
     items: [
+      'Zasady rezerwacji, płatności i odwołania z tego regulaminu dotyczą rezerwacji bezpośrednich. Przy rezerwacji przez Booking.com obowiązują warunki podane tam w ofercie.',
       'Rezerwacji można dokonać telefonicznie, e-mailem lub przez WhatsApp. Wynajmujący potwierdza termin, cenę całego pobytu i liczbę gości na piśmie, np. e-mailem.',
       `Rezerwacja jest wiążąca po wpłacie zadatku w wysokości ${booking.deposit} ceny pobytu. Termin wpłaty zadatku: ${booking.depositDeadline} od potwierdzenia.`,
       `Pozostałą kwotę należy zapłacić najpóźniej na ${booking.balanceDeadline} przed przyjazdem.`,
-      `Dopłaty: ${pricing.extras}.`,
+      `W cenie pobytu są: ${pricing.included}.`,
     ],
   },
   {
@@ -44,6 +45,7 @@ const terms = [
     items: [
       `Cisza nocna obowiązuje w godzinach ${rules.quietHours}. Budynek jest kamienicą, w której mieszkają też inne osoby.`,
       rules.smoking,
+      'Kominek w salonie jest ozdobny. Nie wolno w nim palić.',
       `Zwierzęta: ${rules.pets}.`,
       `Parkowanie: ${rules.parking}.`,
       'Rowery i narty należy przechowywać w wyznaczonym miejscu. Nie wolno wnosić mokrego ani zabłoconego sprzętu do pokoi.',

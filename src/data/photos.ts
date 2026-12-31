@@ -23,7 +23,7 @@ export interface Photo {
 export const photos = {
   mainView: { src: mainView, alt: 'Salon z dużym oknem i widokiem na góry' },
   livingRoom: { src: livingRoom, alt: 'Salon z sofą' },
-  kitchen: { src: kitchen, alt: 'Aneks kuchenny z drewnianym blatem' },
+  kitchen: { src: kitchen, alt: 'Kuchnia z drewnianym blatem' },
   bedroom: { src: bedroom, alt: 'Sypialnia z podwójnym łóżkiem' },
   desk: { src: desk, alt: 'Biurko do pracy przy oknie' },
   bathroom: { src: bathroom, alt: 'Łazienka z prysznicem' },

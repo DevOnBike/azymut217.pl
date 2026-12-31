@@ -23,8 +23,8 @@ paths:
   above `origin` when you check again.
 - All distances, azimuths and times start at the apartment (`origin`), not at the town hall: decision of the owner. A drive is
   the average of the routes that Google Maps offers. Only places within about 25 minutes by car.
-- Do not explain where the name Azymut 217 comes from. The owner has not said it. The site says only what lies in this
-  direction: Śnieżka, seen from the building.
+- The name Azymut 217 is the direction from the apartment to Śnieżka (confirmed by the owner). The caption of the skyline
+  says it once; do not repeat it in other places.
 
 ## `src/data/site.ts`
 
@@ -32,7 +32,7 @@ paths:
 - `coordinates` and `maxGuests` switch the JSON-LD from `LodgingBusiness` to `VacationRental`. The coordinates need at
   least 5 decimal places.
 - `registrationId` stays the same after the first publication.
-- `amenities` is a draft until `amenitiesNote` is empty.
+- `amenities` is confirmed by the owner. Add or remove an entry only on the word of the owner.
 - Show text of this file with `<Text value={...} />`: it marks missing data and keeps one-letter words off the end of a line.
 
 ## Photos

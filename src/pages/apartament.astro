@@ -2,7 +2,7 @@
 import Gallery from '@/components/Gallery.astro';
 import Text from '@/components/Text.astro';
 import { galleryPhotos } from '@/data/photos';
-import { amenities, amenitiesNote, opening, property, rooms, rules } from '@/data/site';
+import { amenities, opening, property, rooms, rules } from '@/data/site';
 import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contactSection } from '@/lib/contact';
@@ -17,12 +17,12 @@ const facts = known([
   { label: 'Sypialnie', value: property.bedroomCount },
   { label: 'Goście', value: `do ${property.maxGuests} osób` },
   { label: 'Wi-Fi', value: property.wifiSpeed },
+  ...(opening.isOpen ? [] : [{ label: 'Parking', value: rules.parking }]),
 ]);
 const beforeOpening = [
   'Zdjęcia gotowych wnętrz',
-  'Pełna lista wyposażenia',
   'Cennik i wolne terminy',
-  'Godziny przyjazdu, parking i zasady pobytu',
+  'Godziny przyjazdu i zasady pobytu',
 ];
 const shortRules = [
   { label: 'Zameldowanie', value: rules.checkIn },
@@ -40,8 +40,8 @@ const shortRules = [
   title={opening.isOpen ? 'Apartament w Kowarach: układ, wyposażenie, zdjęcia | Azymut 217' : 'Apartament w przygotowaniu: układ i plany | Azymut 217'}
   description={
     opening.isOpen
-      ? 'Salon z aneksem, dwie sypialnie, łazienka i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Zobacz zdjęcia, pełną listę wyposażenia i zasady pobytu.'
-      : `Salon z aneksem, dwie sypialnie, łazienka i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Otwarcie planujemy ${opening.planned}.`
+      ? 'Salon, kuchnia, dwie sypialnie, łazienka, pralnia i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Zobacz zdjęcia, wyposażenie i zasady pobytu.'
+      : `Salon, kuchnia, dwie sypialnie, łazienka, pralnia i miejsce na sprzęt w odrestaurowanej kamienicy w Kowarach. Otwarcie planujemy ${opening.planned}.`
   }
 >
   <section class="shell grid gap-10 pt-6 pb-14 md:pt-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
@@ -94,7 +94,7 @@ const shortRules = [
             <h3 class="text-2xl leading-snug"><Text value={name} /></h3>
             <div>
               <p><Text value={description} /></p>
-              {known([details]).map((text) => <p class="mt-1 text-ink-soft"><Text value={text} /></p>)}
+              {known(details ? [details] : []).map((text) => <p class="mt-1 text-ink-soft"><Text value={text} /></p>)}
             </div>
           </article>
         ))
@@ -102,22 +102,9 @@ const shortRules = [
     </div>
   </section>
 
-  {!opening.isOpen && <section class="bg-linen" aria-labelledby="przed-otwarciem">
-    <div class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
-      <h2 id="przed-otwarciem" class="text-heading leading-tight">Co dodamy tu przed otwarciem</h2>
-      <div>
-        <ul class="border-t border-[#cfc5b2]">
-          {beforeOpening.map((item) => <li class="border-b border-[#cfc5b2] py-4 font-serif text-xl leading-snug"><Text value={item} /></li>)}
-        </ul>
-        <p class="mt-10"><a href={contactSection(locale)} class="button button-primary">{ui[locale].askForDates}</a></p>
-      </div>
-    </div>
-  </section>}
-
-  {opening.isOpen && <section class="bg-linen" aria-labelledby="wyposazenie">
+  <section class="bg-linen" aria-labelledby="wyposazenie">
     <div class="shell section">
-      <h2 id="wyposazenie" class="text-heading leading-tight">Wyposażenie</h2>
-      {amenitiesNote && <p class="mt-4"><Text value={amenitiesNote} /></p>}
+      <h2 id="wyposazenie" class="text-heading leading-tight">{opening.isOpen ? 'Wyposażenie' : 'Co będzie na miejscu'}</h2>
       <div class="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {
           amenities.map(({ category, items }) => (
@@ -129,6 +116,18 @@ const shortRules = [
             </div>
           ))
         }
+      </div>
+    </div>
+  </section>
+
+  {!opening.isOpen && <section aria-labelledby="przed-otwarciem">
+    <div class="shell section grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <h2 id="przed-otwarciem" class="text-heading leading-tight">Co dodamy tu przed otwarciem</h2>
+      <div>
+        <ul class="border-t border-line">
+          {beforeOpening.map((item) => <li class="border-b border-line py-4 font-serif text-xl leading-snug"><Text value={item} /></li>)}
+        </ul>
+        <p class="mt-10"><a href={contactSection(locale)} class="button button-primary">{ui[locale].askForDates}</a></p>
       </div>
     </div>
   </section>}

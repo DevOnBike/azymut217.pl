@@ -102,7 +102,7 @@ export const keyFacts = [
   },
   {
     title: 'Miejsce na rowery i narty',
-    text: 'Sprzęt zostaje w bezpiecznym miejscu na terenie obiektu, nie w samochodzie.',
+    text: 'Sprzęt trzymasz w apartamencie, nie w samochodzie.',
   },
   {
     title: 'Spokojna lokalizacja w Kowarach',
@@ -120,45 +120,51 @@ export const keyFacts = [
 
 export const rooms = [
   {
-    name: 'Salon z aneksem kuchennym',
-    description: 'Wspólna przestrzeń do gotowania, jedzenia i odpoczynku.',
-    details: '[UZUPEŁNIJ: metraż, sofa rozkładana lub nie, liczba miejsc przy stole]',
+    name: 'Salon',
+    description: '20 m², z rozkładaną sofą dla 2 osób, telewizorem i ozdobnym kominkiem.',
+  },
+  {
+    name: 'Kuchnia',
+    description:
+      '16 m², osobne pomieszczenie ze stołem dla 6 osób. W środku płyta grzewcza, piekarnik, lodówka z zamrażarką, zmywarka i ekspres do kawy.',
   },
   {
     name: 'Dwie sypialnie',
-    description: 'Oddzielne pokoje do spania.',
+    description: 'Oddzielne pokoje, każdy dla 2 osób, razem 22 m².',
     details: '[UZUPEŁNIJ: rozmiar łóżek w każdej sypialni, strona świata]',
   },
   {
     name: 'Łazienka',
-    description: 'Jedna, do wyłącznego użytku gości apartamentu.',
-    details: '[UZUPEŁNIJ: prysznic czy wanna, pralka, ogrzewanie podłogowe]',
+    description: 'Jedna, z prysznicem, do wyłącznego użytku gości apartamentu.',
+  },
+  {
+    name: 'Pralnia',
+    description: 'Osobne pomieszczenie z pralką.',
   },
   {
     name: 'Przedpokój i strefa sprzętowa',
-    description: 'Miejsce, w którym zdejmujesz mokre buty i odstawiasz sprzęt po dniu w górach.',
-    details: '[UZUPEŁNIJ: gdzie stoją rowery i narty, ile sztuk się mieści]',
+    description: 'Miejsce, w którym zdejmujesz mokre buty i odstawiasz sprzęt po dniu w górach. Rowery i narty zostają w apartamencie.',
+    details: '[UZUPEŁNIJ: ile rowerów i par nart się mieści]',
   },
 ];
 
-/**
- * LISTA ROBOCZA. Usuń to, czego w apartamencie nie ma, dopisz to, co jest,
- * a potem ustaw amenitiesNote na pusty tekst: ''.
- */
-export const amenitiesNote = '[UZUPEŁNIJ: potwierdź każdą pozycję z tej listy]';
-
+/** Wyposażenie potwierdzone przez właściciela. Usuń to, czego nie ma, dopisz to, co doszło. */
 export const amenities = [
   {
     category: 'Kuchnia',
-    items: ['Płyta grzewcza i piekarnik', 'Lodówka z zamrażarką', 'Zmywarka', 'Czajnik i ekspres do kawy', 'Naczynia, garnki i sztućce'],
+    items: ['Płyta grzewcza i piekarnik', 'Lodówka z zamrażarką', 'Zmywarka', 'Czajnik i ekspres do kawy', 'Naczynia, garnki i sztućce', 'Stół dla 6 osób'],
+  },
+  {
+    category: 'Salon',
+    items: ['Rozkładana sofa dla 2 osób', 'Telewizor', 'Ozdobny kominek'],
   },
   {
     category: 'Praca zdalna',
     items: ['Biurko i krzesło do pracy', 'Wi-Fi w całym apartamencie', 'Gniazdka przy biurku', 'Lampa do pracy'],
   },
   {
-    category: 'Łazienka',
-    items: ['Ręczniki', 'Suszarka do włosów', 'Pralka', 'Podstawowe kosmetyki'],
+    category: 'Łazienka i pralnia',
+    items: ['Prysznic', 'Ręczniki', 'Suszarka do włosów', 'Pralka', 'Podstawowe kosmetyki'],
   },
   {
     category: 'Rowery i narty',
@@ -173,24 +179,25 @@ export const amenities = [
 /* ------------------------------------------------------------ Zasady pobytu */
 
 export const rules = {
-  checkIn: '[UZUPEŁNIJ: np. od 16:00]',
-  checkOut: '[UZUPEŁNIJ: np. do 10:00]',
+  checkIn: 'od 16:00',
+  checkOut: 'do 10:00',
   quietHours: '22:00–6:00',
   smoking: 'W całym apartamencie obowiązuje zakaz palenia, także papierosów elektronicznych.',
-  pets: '[UZUPEŁNIJ: czy przyjmujesz zwierzęta i na jakich zasadach]',
-  parking: '[UZUPEŁNIJ: gdzie goście parkują i czy to kosztuje]',
+  pets: 'tak, po wcześniejszym uzgodnieniu',
+  parking: 'bezpłatnie, na podwórku z tyłu budynku albo przy ulicy',
 };
 
 /* ------------------------------------------------------- Rezerwacja i cennik */
 
+/** Warunki rezerwacji bezpośrednich. Rezerwacje przez Booking.com mają osobne warunki, ustawiane w tamtym serwisie. */
 export const booking = {
   /** Np. '30%' */
-  deposit: '[UZUPEŁNIJ: np. 30%]',
+  deposit: '30%',
   /** Np. '3 dni' */
-  depositDeadline: '[UZUPEŁNIJ: np. 3 dni]',
+  depositDeadline: '3 dni',
   /** Np. '7 dni' */
-  balanceDeadline: '[UZUPEŁNIJ: np. 7 dni]',
-  cancellation: '[UZUPEŁNIJ: do kiedy można odwołać pobyt i co wtedy dzieje się z zadatkiem]',
+  balanceDeadline: '7 dni',
+  cancellation: 'do 14 dni przed przyjazdem oddajemy cały zadatek, później zadatek przepada',
   invoice: '[UZUPEŁNIJ: rachunek czy faktura, i jakie dane są potrzebne]',
 };
 
@@ -212,7 +219,8 @@ export const bookingSteps = [
 /** Podziału na sezony i kwot nie ma w kodzie stron, więc możesz dodać lub usunąć pozycję. */
 export const pricing = {
   note: 'Ceny orientacyjne za cały apartament za dobę. Dokładną kwotę za cały pobyt podajemy w odpowiedzi na zapytanie.',
-  extras: '[UZUPEŁNIJ: sprzątanie, opłata miejscowa i inne dopłaty albo informacja, że są w cenie]',
+  /** Co gość dostaje w cenie doby. Opłata miejscowa: sprawdź w Urzędzie Miejskim, czy Kowary ją pobierają. */
+  included: 'sprzątanie końcowe, pościel, ręczniki i media',
   seasons: [
     {
       name: 'Sezon niski',
@@ -250,7 +258,7 @@ export const bookingWidget = {
 export const faq = [
   {
     question: 'Gdzie zaparkuję samochód?',
-    answer: rules.parking,
+    answer: `Samochód zostawisz ${rules.parking}.`,
   },
   {
     question: 'Czy da się tu pracować zdalnie?',
@@ -259,7 +267,7 @@ export const faq = [
   {
     question: 'Gdzie zostawię rower albo narty?',
     answer:
-      'W bezpiecznym miejscu na terenie obiektu, nie trzeba trzymać sprzętu w samochodzie. W zapytaniu napisz, ile rowerów lub par nart przywozisz.',
+      'W apartamencie, więc nie trzeba trzymać sprzętu w samochodzie. W zapytaniu napisz, ile rowerów lub par nart przywozisz.',
   },
   {
     question: 'Jak wygląda zameldowanie?',
@@ -273,6 +281,11 @@ export const faq = [
   {
     question: 'Ile wynosi zadatek i co, jeśli odwołam przyjazd?',
     answer: `Zadatek to ${booking.deposit} ceny pobytu. Zasady odwołania: ${booking.cancellation}.`,
+  },
+  {
+    question: 'Czy mogę zarezerwować przez Booking.com?',
+    answer:
+      'Tak. Taka rezerwacja ma osobne warunki, podane w ofercie na Booking.com. Warunki z tej strony dotyczą rezerwacji bezpośrednich.',
   },
   {
     question: 'Czy dostanę rachunek lub fakturę?',
@@ -529,5 +542,5 @@ export const legal = {
   controller: '[UZUPEŁNIJ: dane właściciela – imię i nazwisko lub firma, adres, ewentualnie NIP]',
   updatedAt: '[UZUPEŁNIJ: data wejścia w życie]',
   /** Po jakim czasie kasujesz wiadomości, z których nie było rezerwacji. */
-  inquiryRetention: '[UZUPEŁNIJ: np. do 12 miesięcy]',
+  inquiryRetention: '12 miesięcy od ostatniej wiadomości',
 };
