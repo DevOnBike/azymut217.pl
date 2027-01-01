@@ -6,10 +6,10 @@ import Countdown from '@/components/Countdown.astro';
 import Skyline from '@/components/Skyline.astro';
 import Text from '@/components/Text.astro';
 import { photos, teaserPhotos } from '@/data/photos';
-import { keyFacts, opening, origin, places } from '@/data/site';
+import { contact, keyFacts, opening, origin, places } from '@/data/site';
 import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { contactSection } from '@/lib/contact';
+import { contactLinks, contactSection } from '@/lib/contact';
 import { azimuth } from '@/lib/geo';
 import { lodgingSchema, websiteSchema } from '@/lib/schema';
 
@@ -42,8 +42,8 @@ const nearby = places.filter((place) => place.featured);
   }
   description={
     opening.isOpen
-      ? 'Apartament na wynajem w ponadstuletniej kamienicy w Kowarach. Miejsce na rowery i narty, Wi-Fi do pracy zdalnej, rezerwacja bezpośrednio u właściciela.'
-      : `Apartament w ponadstuletniej kamienicy w Kowarach, w Karkonoszach. Jest w przygotowaniu, otwarcie planujemy ${opening.planned}.`
+      ? 'Apartament z widokiem na Śnieżkę w ponadstuletniej kamienicy w Kowarach. Balkon, miejsce na rowery i narty, Wi-Fi, rezerwacja bezpośrednio u właściciela.'
+      : `Apartament z widokiem na Śnieżkę w ponadstuletniej kamienicy w Kowarach, w Karkonoszach. Jest w przygotowaniu, otwarcie planujemy ${opening.planned}.`
   }
   jsonLd={opening.isOpen ? [websiteSchema(), await lodgingSchema()] : websiteSchema()}
 >
@@ -60,15 +60,17 @@ const nearby = places.filter((place) => place.featured);
         <Text
           value={
             opening.isOpen
-              ? 'Odnowione wnętrze w ponad\u00ADstuletniej kamienicy w Kowarach, 15\u00A0minut\u00A0samochodem od Karpacza i 20 minut od szlaków na Przełęczy Okraj. Na miejscu masz bezpieczne miejsce na rowery i narty oraz Wi-\u2060Fi do pracy zdalnej.'
-              : 'Jeszcze nie przyjmujemy gości. Przygotowujemy apartament w ponad\u00ADstuletniej kamienicy w Kowarach, 15\u00A0minut\u00A0samochodem od Karpacza i 20 minut od szlaków na Przełęczy Okraj. Będzie w nim bezpieczne miejsce na rowery i narty oraz Wi-\u2060Fi do pracy zdalnej.'
+              ? 'Odnowione wnętrze w ponad\u00ADstuletniej kamienicy w Kowarach, 15\u00A0minut\u00A0samochodem od Karpacza i 20 minut od szlaków na Przełęczy Okraj. Na miejscu masz balkon z widokiem na Śnieżkę, bezpieczne miejsce na rowery i narty oraz Wi-\u2060Fi do pracy zdalnej.'
+              : 'Jeszcze nie przyjmujemy gości. Przygotowujemy apartament w ponad\u00ADstuletniej kamienicy w Kowarach, 15\u00A0minut\u00A0samochodem od Karpacza i 20 minut od szlaków na Przełęczy Okraj. Będzie w nim balkon z widokiem na Śnieżkę, bezpieczne miejsce na rowery i narty oraz Wi-\u2060Fi do pracy zdalnej.'
           }
         />
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href={pathFor('apartment')} class="button button-primary">{opening.isOpen ? 'Sprawdź apartament' : 'Zobacz, co powstaje'}</a>
-        <a href={contactSection(locale)} class="button button-quiet">{ui[locale].askForDates}</a>
+        {contactLinks.notify && <a href={contactLinks.notify} class="button button-primary">{ui[locale].notify}</a>}
+        <a href={pathFor('apartment')} class:list={['button', contactLinks.notify ? 'button-quiet' : 'button-primary']}>{opening.isOpen ? 'Sprawdź apartament' : 'Zobacz, co powstaje'}</a>
+        {!contactLinks.notify && <a href={contactSection(locale)} class="button button-quiet">{ui[locale].askForDates}</a>}
       </div>
+      {contactLinks.notify && <p class="mt-4 text-[0.9375rem] text-ink-soft">„Powiadom mnie” otwiera gotowy e-mail na adres {contact.email}.</p>}
     </div>
     {
       opening.isOpen ? (
@@ -165,7 +167,7 @@ const nearby = places.filter((place) => place.featured);
               </dt>
               <dd class="pl-15 sm:pl-0">
                 <span class="font-semibold">{travel}</span>
-                <span class="block text-ink-soft"><Text value={note} /></span>
+                {note && <span class="block text-ink-soft"><Text value={note} /></span>}
               </dd>
             </div>
           ))

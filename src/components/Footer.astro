@@ -1,6 +1,6 @@
 ---
 import Text from './Text.astro';
-import { contact, location, site } from '@/data/site';
+import { contact, legal, location, site } from '@/data/site';
 import { pathFor, ui, type Locale, type PageKey } from '@/i18n';
 import { contactLinks } from '@/lib/contact';
 import { known } from '@/lib/opening';
@@ -47,6 +47,7 @@ const pages: PageKey[] = ['home', 'apartment', 'area', 'booking', 'legal'];
       <p class="py-1">
         {contactLinks.email ? <a href={contactLinks.email} class="underline underline-offset-4">{contact.email}</a> : <Text value={contact.email} />}
       </p>
+      {known([legal.cwton]).map((number) => <p class="py-1">Numer CWTON: <Text value={number} /></p>)}
     </address>
   </div>
 </footer>

@@ -81,6 +81,7 @@ reason is gone. Keep the file under 150 lines.
 
 - When you give the address of the preview, start `npm run dev` or say that it must run. `127.0.0.1:4321` does not
   answer, only `localhost`. `dist/index.html` does not work with a double click.
+- Of the building only the facade was renovated: write `odnowiona elewacja`, never `po renowacji` or `odrestaurowana`.
 - TypeScript stays at version 6: `@astrojs/check` 0.9 does not accept 7.
 - `compressHTML: true` is on purpose. The default of Astro 7 removes the spaces between inline elements.
 - GitHub ignores `public/CNAME` when Actions publish. The domain is set in Settings → Pages.

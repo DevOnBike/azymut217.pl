@@ -9,6 +9,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = ui[locale];
 const links = [
+  { href: contactLinks.notify, label: t.notify },
   { href: contactLinks.phone, label: t.call },
   { href: contactLinks.email, label: t.write },
   { href: contactLinks.whatsapp, label: t.whatsapp },

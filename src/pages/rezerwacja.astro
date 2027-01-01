@@ -3,9 +3,9 @@ import BookingWidgetSlot from '@/components/BookingWidgetSlot.astro';
 import ContactDetails from '@/components/ContactDetails.astro';
 import Text from '@/components/Text.astro';
 import { bookingSteps, faq, location, opening, pricing } from '@/data/site';
-import { pathFor } from '@/i18n';
+import { pathFor, ui } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { contactSection } from '@/lib/contact';
+import { contactLinks, contactSection } from '@/lib/contact';
 import { faqSchema } from '@/lib/schema';
 
 const locale = 'pl';
@@ -35,6 +35,7 @@ const locale = 'pl';
         }
       />
     </p>
+    {contactLinks.notify && <p class="mt-8"><a href={contactLinks.notify} class="button button-primary">{ui[locale].notify}</a></p>}
     {opening.isOpen && <ol class="mt-12 grid gap-x-10 gap-y-9 md:grid-cols-3">
       {
         bookingSteps.map(({ title, text }, i) => (

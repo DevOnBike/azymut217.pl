@@ -34,6 +34,7 @@ interface UiStrings {
   call: string;
   write: string;
   whatsapp: string;
+  notify: string;
   askForDates: string;
   phone: string;
   email: string;
@@ -57,6 +58,7 @@ export const ui: Record<Locale, UiStrings> = {
     call: 'Zadzwoń',
     write: 'Napisz e-mail',
     whatsapp: 'WhatsApp',
+    notify: 'Powiadom mnie o otwarciu',
     askForDates: opening.isOpen ? 'Zapytaj o termin' : 'Napisz do nas',
     phone: 'Telefon',
     email: 'E-mail',

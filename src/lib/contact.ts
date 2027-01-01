@@ -14,6 +14,7 @@ export interface ContactLinks {
   phone: string | null;
   email: string | null;
   whatsapp: string | null;
+  notify: string | null;
 }
 
 /** Linki kontaktowe. null oznacza, że dana nie jest jeszcze wpisana w src/data/site.ts. */
@@ -25,6 +26,11 @@ export const contactLinks: ContactLinks = {
   whatsapp: isFilled(contact.whatsapp)
     ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(chatText)}`
     : null,
+  /** Prośba o wiadomość na otwarcie. Gość wysyła ją sam ze swojej poczty, więc strona nie zbiera adresów. */
+  notify:
+    !opening.isOpen && isFilled(contact.email)
+      ? `mailto:${contact.email}?subject=${encodeURIComponent('Powiadomienie o otwarciu – Azymut 217')}&body=${encodeURIComponent('Dzień dobry,\n\nproszę o wiadomość, gdy ruszą rezerwacje apartamentu Azymut 217.\n')}`
+      : null,
 };
 
 /** Sekcja ze wszystkimi danymi kontaktowymi. */

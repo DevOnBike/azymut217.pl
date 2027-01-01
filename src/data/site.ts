@@ -12,7 +12,7 @@ export const site = {
   name: 'Azymut 217',
   url: 'https://azymut217.pl',
   description:
-    'Apartament na wynajem krótkoterminowy i workation w ponadstuletniej, odrestaurowanej kamienicy w Kowarach.',
+    'Apartament na wynajem krótkoterminowy i workation w ponadstuletniej kamienicy w Kowarach, z balkonem i widokiem na Śnieżkę.',
 };
 
 /* ----------------------------------------------------------------- Otwarcie */
@@ -114,7 +114,7 @@ export const keyFacts = [
   },
   {
     title: 'Ponadstuletnia kamienica',
-    text: 'Budynek po renowacji, z nowym wnętrzem i zachowanym charakterem.',
+    text: 'Odnowiona elewacja, nowe wnętrze i zachowany charakter budynku.',
   },
 ];
 
@@ -122,6 +122,11 @@ export const rooms = [
   {
     name: 'Salon',
     description: '20 m², z rozkładaną sofą dla 2 osób, telewizorem i ozdobnym kominkiem.',
+  },
+  {
+    name: 'Balkon',
+    description: 'Wyjście z salonu i widok na Śnieżkę, najwyższy szczyt Karkonoszy.',
+    details: '[UZUPEŁNIJ: powierzchnia balkonu, meble]',
   },
   {
     name: 'Kuchnia',
@@ -307,7 +312,7 @@ export interface Place {
   name: string;
   coordinates: Coordinates;
   travel: string;
-  note: string;
+  note?: string;
   /** Miejsce na stronie głównej. */
   featured?: boolean;
   /** Po której stronie punktu stoi podpis na róży azymutów; brak pola oznacza, że punktu na niej nie ma. */
@@ -319,8 +324,7 @@ export const places: Place[] = [
     id: 'karpacz',
     name: 'Karpacz, centrum',
     coordinates: { lat: 50.7747, lng: 15.756 },
-    travel: 'ok. 12 min samochodem',
-    note: '8 km',
+    travel: '8 km drogą, ok. 12 min samochodem',
     featured: true,
     dial: 'left',
   },
@@ -328,8 +332,8 @@ export const places: Place[] = [
     id: 'okraj',
     name: 'Przełęcz Okraj',
     coordinates: { lat: 50.74688, lng: 15.82367 },
-    travel: 'ok. 19 min samochodem',
-    note: '15 km, początek szlaków na Skalny Stół i Śnieżkę',
+    travel: '15 km drogą, ok. 19 min samochodem',
+    note: 'początek szlaków na Skalny Stół i Śnieżkę',
     featured: true,
     dial: 'right',
   },
@@ -353,8 +357,8 @@ export const places: Place[] = [
     id: 'rudawy',
     name: 'Rudawy Janowickie, Przełęcz Karpnicka',
     coordinates: { lat: 50.86026, lng: 15.87868 },
-    travel: 'ok. 17 min samochodem',
-    note: '12 km, wejście na Sokolik i Krzyżną Górę',
+    travel: '12 km drogą, ok. 17 min samochodem',
+    note: 'wejście na Sokolik i Krzyżną Górę',
     featured: true,
   },
   {
@@ -377,8 +381,8 @@ export const places: Place[] = [
     id: 'jelenia-gora',
     name: 'Jelenia Góra, dworzec',
     coordinates: { lat: 50.9027, lng: 15.756 },
-    travel: 'ok. 19 min samochodem',
-    note: '15 km, najbliższy duży dworzec kolejowy',
+    travel: '15 km drogą, ok. 19 min samochodem',
+    note: 'najbliższy duży dworzec kolejowy',
     featured: true,
     dial: 'left',
   },
@@ -411,7 +415,7 @@ export const hiking: GuideItem[] = [
   },
   {
     name: 'Sokolik i Krzyżna Góra',
-    meta: 'Przełęcz Karpnicka, 12 km, ok. 17 min samochodem',
+    meta: 'Przełęcz Karpnicka, 12 km drogą, ok. 17 min samochodem',
     text: 'Dwie skały widokowe ok. 2 km od przełęczy i schronisko Szwajcarka po drodze. Dobry wybór na pół dnia albo na dzień, w którym w Karkonoszach leży chmura.',
   },
 ];
@@ -540,7 +544,9 @@ export const practical = [
 export const legal = {
   /** Imię i nazwisko lub nazwa firmy, adres, NIP jeśli dotyczy. */
   controller: 'Sharp IT, Maciej Rychter',
-  updatedAt: '31 grudnia 2026',
+  /** Numer z Centralnego Wykazu Turystycznych Obiektów Noclegowych. Pokazuje go stopka każdej podstrony. */
+  cwton: '[UZUPEŁNIJ: numer CWTON]',
+  updatedAt: '1 stycznia 2027',
   /** Po jakim czasie kasujesz wiadomości, z których nie było rezerwacji. */
   inquiryRetention: '12 miesięcy od ostatniej wiadomości',
 };
